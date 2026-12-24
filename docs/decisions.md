@@ -152,3 +152,46 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
 - **Options considered:** the browser's fallback; Noto Serif Display; Playfair Display; Plex Mono.
 - **Why:** Instrument Serif has no "₹". Source Serif 4 is a serif and stays solid at large sizes.
 - **Trade-off:** one more small font to load.
+
+## CP3 Money domain layer
+
+### Largest-remainder rounding
+- **What:** round every part down, then give leftover paise to whoever lost the most in rounding.
+  Ties go by member ID.
+- **Options considered:** round each part normally; give all the leftover to the payer or last person.
+- **Why:** normal rounding can add up to more or less than the total. This method is always exact and
+  keeps everyone within one paisa of their true part.
+- **Trade-off:** the same member tends to win ties, by at most one paisa per expense.
+
+### Percentages must add up to exactly 100%
+- **What:** 33.33% three times is rejected, with 0.01% left to assign.
+- **Options considered:** accept totals close to 100% and adjust them.
+- **Why:** adjusting would charge someone more than they typed. "Equal" covers a fair split.
+- **Trade-off:** the person has to fix the last 0.01% themselves.
+
+### Reject unclear amounts
+- **What:** misplaced commas, minus signs and more than two decimals are errors.
+- **Options considered:** strip out anything that is not a digit; round extra decimals.
+- **Why:** "1,50" could mean ₹1.50 or ₹150. A wrong guess about money is worse than an error.
+- **Trade-off:** the form is a little stricter to use.
+
+### A limit of ₹10 crore per amount
+- **What:** larger amounts are rejected.
+- **Options considered:** no limit.
+- **Why:** it catches typing mistakes and keeps sums within the range JavaScript holds exactly.
+  Multiplication inside the split uses BigInt, so it is exact as well.
+- **Trade-off:** very large expenses can't be recorded.
+
+### Mistakes are results, bugs are errors
+- **What:** a split that doesn't add up returns `ok: false` with the amount left. Input that the form
+  should already have stopped, such as half a paisa, throws.
+- **Options considered:** throw for everything.
+- **Why:** an unfinished split is normal while someone is typing, and the form needs the amount left.
+- **Trade-off:** callers must check `ok` before using the result.
+
+### Lint enforces the money rules
+- **What:** `parseFloat` and `toFixed` are banned in `src`, and domain code can't import other parts of
+  the app or any package.
+- **Options considered:** rely on code review.
+- **Why:** these rules are easy to break by accident and hard to spot afterwards.
+- **Trade-off:** a genuine exception would need an explicit lint comment.

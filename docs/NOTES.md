@@ -195,3 +195,46 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
      does the code prevent it?** Join could see a valid link, then Replace could end that link, and
      then Join would still add the person using a dead link. To prevent this, both lock the group's
      row first, so one waits for the other. Join checks the link only after it has the lock.
+
+## CHECKPOINT 3: Money domain layer
+
+- **Built:** the money calculations, with no screens yet. One file turns typed text into whole paise
+  and shows paise as rupees. The other splits an expense in four ways (equal, exact, percent,
+  shares) so the parts always add up to exactly the total. CP4's expense form will use both.
+- **How it works:** what happens when ₹100 is split equally between three people:
+  1. `parseRupees("100")` reads the text digit by digit and returns 10000 paise. It never becomes a
+     decimal number.
+  2. `splitExpense` gives each person a weight of 1, so each exact part is 3333⅓ paise.
+  3. Everyone is rounded down to 3333. That adds up to 9999, so 1 paisa is left over.
+  4. Leftover paise go one at a time to whoever lost the most in the rounding. Here everyone lost
+     the same, so the lowest member ID gets it: 3334, 3333, 3333.
+  5. `formatPaise(3334)` shows "₹33.34".
+  - Percent and shares work the same way with different weights. Exact amounts need no rounding, only
+    a check that they add up.
+- **Read the code in this order:**
+  1. `src/domain/money.ts`: `parseRupees` and `formatPaise`.
+  2. `src/domain/splits.ts`: `splitExpense`, then `largestRemainder` for the rounding.
+  3. `src/domain/splits.test.ts`: the known cases first, then the rules checked with random input.
+  4. `eslint.config.mjs`: the lint rules that protect all this.
+- **Files:** created `src/domain/money.ts`, `src/domain/splits.ts` and a test file for each. Changed
+  `eslint.config.mjs` and `package.json` (added fast-check).
+- **Problems encountered:**
+  - The random tests first passed without checking anything. In fast-check 5, `fc.assert` returns a
+    promise, and we had not awaited it, so failures were ignored. We noticed because deliberately
+    broken code failed only the known cases. Fixed with `await`, and a lint rule now requires it.
+- **Verified:**
+  - `lint`, `typecheck`, `build`, 166 unit tests and 30 database tests pass.
+  - 14 of the unit tests check a rule against 1,000 random cases each.
+  - Nine deliberately broken versions of the code were all caught by the tests, such as skipping
+    leftover paise, using decimal arithmetic, and accepting 99.99%.
+  - A search of `src/domain` for `parseFloat`, `toFixed` and `Math.round` finds nothing.
+- **Known gaps (deferred):**
+  - Nothing on the site uses this code until CP4.
+  - Ties always favour the lowest member ID, so in a group the same person tends to get the extra
+    paisa. It is at most one paisa per expense.
+- **Interview questions:** (answers to be added after we discuss them)
+  1. Why store money as whole paise instead of a decimal number of rupees?
+  2. ₹100 is split equally between three people. Who gets the extra paisa, and why not choose
+     someone at random?
+  3. What do the random (property-based) tests give us that the known cases don't, and how do we
+     know that they really work?
