@@ -74,3 +74,53 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
        already parsed and remembers on one connection. The pooler can give each transaction a
        different connection, where that statement may not exist. Newer poolers can handle this, but
        turning it off is the safe choice and costs only a little extra work per query.
+
+## CHECKPOINT 1: Schema and auth
+
+**Status:** built and tested locally. Real Google sign-in and the live site are not checked yet.
+
+- **Built:** all 9 database tables in one migration, and Google sign-in. Signed-out visitors are
+  sent to `/signin`. Signed-in users see their name on the home page and can open `/account` from
+  the initials button to see their details and sign out. `/health` is still public.
+- **How it works:** what happens when you sign in:
+  1. You open `/`. The page calls `requireUser()`, finds no session, and redirects to `/signin`.
+  2. "Continue with Google" sends you to Google with our client ID and a return address.
+  3. Google sends you back to `/api/auth/callback/google` with a one-time code. Auth.js exchanges
+     the code for your verified name and email.
+  4. On your first visit, the adapter adds a row to `users` and one to `accounts`, which links your
+     Google ID to our user ID. Later visits find the existing rows.
+  5. Auth.js sets an encrypted cookie holding your user ID. This is the JWT session: there is no
+     sessions table.
+  6. You return to `/`. `requireUser()` decrypts the cookie, loads your row, and the page shows
+     your name.
+- **Read the code in this order:**
+  1. `src/db/schema.ts`: the whole data model. Look at the `check` and `foreignKey` rules.
+  2. `src/auth.ts`: the Google and session setup.
+  3. `src/auth/session.ts`: `requireUser()`, which every protected page calls.
+  4. `src/app/signin/page.tsx`: the form and its error messages.
+  5. `src/db/schema.db.test.ts`: each database rule, shown by trying to break it.
+- **Files:** created `src/auth.ts`, `src/auth/`, `src/components/`, `src/lib/initials.ts`,
+  `src/test/db.ts`, the `/signin` and `/account` pages, the Auth.js route, the database tests and
+  the first migration. Changed the schema, env checks, home and health pages, layout, Vitest config,
+  `.env.example` and the command list in `CLAUDE.md`.
+- **Problems encountered:**
+  - Drizzle builds descending indexes with `NULLS LAST`, but its queries sort with plain `DESC`,
+    which means `NULLS FIRST`. Postgres can't use such an index for sorting. Fixed with
+    `.nullsFirst()` before the migration was applied anywhere.
+- **Verified (locally):**
+  - `lint`, `typecheck`, `build`, 18 unit tests and 17 database tests pass.
+  - Signed out, `/` and `/account` redirect to `/signin`. A tampered cookie does the same.
+  - With a test user, `/` and `/account` show the right name and email. After deleting that user,
+    the same cookie no longer works.
+  - The sign-in endpoint redirects to Google with the correct return address.
+  - `test:db` refused to run against the dev database.
+- **Known gaps (deferred):**
+  - Google sign-in does not work on Vercel preview URLs, because Google needs each return address
+    registered in advance.
+  - After signing in you always land on `/`. CP2 needs to return people to their invite link.
+- **Interview questions:** (answers to be added after we discuss them)
+  1. We use JWT sessions, so why does `requireUser()` still look the user up in the database?
+  2. The app will check group membership in code. Why should the database also reject an expense
+     whose payer is not in the group?
+  3. Why can't a CHECK constraint enforce that an expense's splits add up to its total, and what
+     will we do instead?
