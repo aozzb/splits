@@ -3,15 +3,16 @@ import type { ComponentProps } from "react";
 
 const variants = {
   primary:
-    "h-12 bg-ink text-body font-medium text-bg disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-disabled",
+    "w-full h-12 bg-ink text-body font-medium text-bg disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-disabled",
   secondary:
-    "h-11 border border-line-strong bg-bg text-status text-ink disabled:cursor-not-allowed disabled:text-ink-faint",
+    "w-full h-11 border border-line-strong bg-bg text-status text-ink disabled:cursor-not-allowed disabled:text-ink-faint",
+  outline: "h-11 shrink-0 border border-ink px-4 text-small font-medium text-ink",
 };
 
 type Variant = { variant: keyof typeof variants };
 
 const classes = (variant: Variant["variant"]) =>
-  `flex w-full cursor-pointer items-center justify-center gap-2 ${variants[variant]}`;
+  `flex cursor-pointer items-center justify-center gap-2 ${variants[variant]}`;
 
 export function Button({
   variant,

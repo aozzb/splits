@@ -314,3 +314,58 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
      without anyone noticing.
      - *Not the same as question 2:* the idempotency key stops one request from being saved twice. The
        version stops two different edits from overwriting each other.
+
+## CHECKPOINT 5: Balances and settle-up
+
+- **Built:** a Balances tab shows who gets money back and who owes, with a list of payments that
+  would clear everything. "Record" saves a payment, in full or in part, and a mistaken one can be
+  deleted. The home page shows what you are owed or owe overall and in each group.
+- **How it works:** what happens when you open Balances and record a payment:
+  1. `groupBalances` asks the database what each person paid, owes, sent and received. Deleted
+     expenses and payments are left out.
+  2. `netBalances` turns that into one balance each: paid − owed + sent − received. It stops with an
+     error if they don't total zero.
+  3. `simplifyDebts` puts people who owe in one heap and people who are owed in another. The largest
+     of each make a payment, and whoever still has something left goes back in, until both are empty.
+  4. "Record" opens a page with the amount filled in. Saving calls `recordPaymentAction`, which calls
+     `requireMember` and checks the input.
+  5. `recordPayment` locks the group, looks for the idempotency key, and works out the balances again.
+     It refuses more than is still owed. Otherwise it saves the payment and an activity row together.
+  6. The Balances page works everything out again, now including the payment.
+- **Read the code in this order:**
+  1. `src/domain/balances.ts`: the one formula everything depends on.
+  2. `src/domain/simplify.ts`: the settle-up method, with its limit explained. `heap.ts` supports it.
+  3. `src/settlements/data.ts`: the `ledger` query, then `recordPayment`.
+  4. `src/app/groups/[groupId]/balances/page.tsx`: how the page puts it together.
+  5. `src/domain/balances.test.ts`: the hand-worked trip and the random tests.
+- **Files:** created `src/domain/balances.ts`, `heap.ts` and `simplify.ts`, `src/settlements/`, the
+  balances, settle and payment pages, `src/groups/group-header.tsx`, `member-name.ts` and
+  `activity.ts`, and shared amount and balance components. Changed the home, group and members pages,
+  the expense form, the test database setup and `docs/design.md`.
+- **Problems encountered:**
+  - The design said "the fewest payments", but the method doesn't always find the fewest. The text now
+    says "These payments clear every balance."
+  - Database test files took turns on one database and were getting slow. Each test worker now has its
+    own, which cut the time from about 19 to 13 seconds when run beside the other checks.
+- **Verified:**
+  - `lint`, `typecheck`, `build`, 209 unit tests and 61 database tests pass.
+  - Random tests, 1,000 cases each: balances total zero, the suggested payments clear every balance,
+    there are at most n − 1 of them, and the order of members doesn't matter.
+  - Eight deliberately broken versions of the code were all caught.
+  - 10 identical requests at once saved one payment. Four people recording the same debt at once also
+    saved one.
+  - In a real browser with the reference screen's numbers: the same balances and the same 3 payments.
+    Part payments, a double submit, two people recording one debt, and deleting all worked.
+  - Non-members got a 404 from every new page and action. Bad input changed nothing.
+  - The CP4 browser checks were run again, because parts of the expense form are now shared.
+  - Screens compared with the reference images at 390px and 1280px wide.
+- **Known gaps (deferred):**
+  - The live site has not been checked yet.
+  - The suggestions sometimes need one payment more than the true minimum.
+  - Deleted payments can't be restored. They can be recorded again.
+  - Speed with thousands of expenses is measured in CP9.
+- **Interview questions:** (answers to be added after we discuss them)
+  1. Why do we work out balances every time instead of storing each person's balance?
+  2. How does the settle-up method work, and does it always give the fewest payments?
+  3. Two people record the same ₹500 payment at the same moment. Why doesn't the idempotency key
+     catch it, and what does?

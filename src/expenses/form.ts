@@ -45,7 +45,8 @@ const parsers: Record<TypedSplit, (text: string) => ParseResult> = {
   shares: parseShares,
 };
 
-function amountError(result: ParseResult): string | undefined {
+/** What to tell someone about an amount they typed, or undefined if there is nothing to say. */
+export function amountError(result: ParseResult): string | undefined {
   if (result.ok) return result.value === 0 ? "Enter an amount above zero." : undefined;
   switch (result.reason) {
     case "empty":

@@ -129,6 +129,8 @@ add meaning (back, close, add). No icon libraries with filled styles, no icons i
 ## Copy
 
 - Sentence case everywhere except section labels.
+- Settle up says "These payments clear every balance.", not "the fewest payments" as in
+  `group.png`: the method does not always find the fewest.
 - Plain words: "You owe", "Gets back", "Record", "Settle up", "Add expense".
 - Empty states say what to do next: "No expenses yet. Add the first one."
 - Errors say what happened and what to do: "Someone else edited this expense. Showing

@@ -27,8 +27,8 @@ export default defineConfig({
         test: {
           name: "db",
           include: ["src/**/*.db.test.ts"],
-          // Every file resets the same database, so files must take turns.
-          fileParallelism: false,
+          // Each worker wipes its own database (src/test/db.ts), so files can run side by side.
+          maxWorkers: 4,
         },
       },
     ],
