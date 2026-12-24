@@ -55,3 +55,55 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
 - **Why:** one page can run several queries, so the distance between app and database is paid
   several times per request.
 - **Trade-off:** visitors far from Singapore wait longer for each page.
+
+## CP1 Schema and auth
+
+### The database checks group membership too
+- **What:** payers, split members and both sides of a settlement reference `group_members` by
+  (group, user), not just `users`.
+- **Options considered:** plain references to `users`, with membership checked only in app code.
+- **Why:** a bug in one action can't put a stranger into a group's balances.
+- **Trade-off:** `expense_splits` repeats `group_id`, and a member with expenses can't be deleted.
+
+### Splits may be zero
+- **What:** expenses and settlements must be above 0, but a split may be 0.
+- **Options considered:** require every amount to be above 0, as the plan first said.
+- **Why:** ₹0.01 split between two people leaves one of them with ₹0.00.
+- **Trade-off:** code that reads splits must expect zeros.
+
+### Store what the person typed for a split
+- **What:** `split_input` keeps the percentage (in hundredths of a percent) or share count.
+- **Options considered:** store only the final paise amounts.
+- **Why:** rounding loses the original, so the edit form could not show "33.33%" again.
+- **Trade-off:** one extra column that is empty for equal and exact splits.
+
+### JWT session plus one user lookup
+- **What:** the cookie holds the user ID, and `requireUser()` loads that user once per request.
+- **Options considered:** trust the cookie alone; store sessions in the database.
+- **Why:** a cookie stays valid after its user is deleted. The lookup catches that and always shows
+  the current name.
+- **Trade-off:** one small query per request, and we can't sign out a single device remotely.
+
+### Check sign-in in every page
+- **What:** each protected page and action calls `requireUser()`.
+- **Options considered:** check once in a layout; check in a proxy that runs before every page.
+- **Why:** layouts don't re-run on every navigation, and a proxy is far from the data it protects.
+- **Trade-off:** it is possible to forget the call, so CP6 tests every action.
+
+### Leave out what sign-in doesn't need
+- **What:** no `sessions` or `verification_tokens` tables, and Google's tokens are not saved.
+- **Options considered:** the full set of Auth.js tables with its default token storage.
+- **Why:** JWT sessions with Google never use those tables, and tokens we don't keep can't leak.
+- **Trade-off:** adding email sign-in or calling a Google API later needs more work.
+
+### Run production migrations by hand
+- **What:** the owner runs `npm run db:migrate` against Neon before pushing code that needs it.
+- **Options considered:** run migrations during each Vercel build.
+- **Why:** preview deployments build too, and could change the live database from an unmerged branch.
+- **Trade-off:** a manual step that can be forgotten.
+
+### Pin the Auth.js v5 beta
+- **What:** `next-auth` is fixed at exactly 5.0.0-beta.32.
+- **Options considered:** v4, the stable release; a version range.
+- **Why:** v5 is built for the App Router and is our chosen stack. Betas can break between versions.
+- **Trade-off:** we have to update it, including security fixes, on purpose.

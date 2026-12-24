@@ -5,6 +5,10 @@ const envSchema = z.object({
     protocol: /^postgres(ql)?$/,
     error: "must be a Postgres URL (postgres://user:password@host/database)",
   }),
+  // Signs the session cookie, so a short value would make sessions forgeable.
+  AUTH_SECRET: z.string("is missing").min(32, "must be at least 32 characters"),
+  AUTH_GOOGLE_ID: z.string("is missing").min(1, "is missing"),
+  AUTH_GOOGLE_SECRET: z.string("is missing").min(1, "is missing"),
 });
 
 export type Env = z.infer<typeof envSchema>;

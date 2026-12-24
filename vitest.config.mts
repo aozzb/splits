@@ -6,8 +6,31 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
-    include: ["src/**/*.test.ts"],
-    // src/env.ts validates on import. Unit tests never connect, so any valid URL will do.
-    env: { DATABASE_URL: "postgres://unit:test@localhost:1/unused" },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.ts"],
+          exclude: ["src/**/*.db.test.ts"],
+          // src/env.ts validates on import. Unit tests never connect, so any valid values do.
+          env: {
+            DATABASE_URL: "postgres://unit:test@localhost:1/unused",
+            AUTH_SECRET: "unit-test-secret-that-is-long-enough",
+            AUTH_GOOGLE_ID: "unit-test",
+            AUTH_GOOGLE_SECRET: "unit-test",
+          },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "db",
+          include: ["src/**/*.db.test.ts"],
+          // Every file resets the same database, so files must take turns.
+          fileParallelism: false,
+        },
+      },
+    ],
   },
 });

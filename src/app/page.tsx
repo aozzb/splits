@@ -1,18 +1,16 @@
-import Link from "next/link";
+import { requireUser } from "@/auth/session";
+import { TopBar } from "@/components/top-bar";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const user = await requireUser();
+
   return (
-    <main>
-      <p className="border-b border-line px-5 py-7 text-ink-muted">
-        Shared expenses, exact to the paisa.
-      </p>
-      <Link
-        href="/health"
-        className="flex items-center justify-between border-b border-line px-5 py-4 hover:bg-surface-hover"
-      >
-        <span className="text-row font-medium">System health</span>
-        <span className="text-small text-ink-muted">View</span>
-      </Link>
-    </main>
+    <>
+      <TopBar user={user} />
+      <main className="border-b border-line px-5 py-7">
+        <p className="text-small text-ink-muted">Signed in as</p>
+        <h1 className="font-serif text-title break-words">{user.name ?? user.email}</h1>
+      </main>
+    </>
   );
 }
