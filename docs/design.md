@@ -27,6 +27,7 @@ names only, never raw hex.
 | `ink` | `#121212` | Main text, primary buttons, active states, focus rings |
 | `ink-muted` | `#5E5E5E` | Secondary text, labels, captions (passes 4.5:1 on white) |
 | `ink-faint` | `#8A8A8A` | Excluded or disabled items only (never for body text) |
+| `ink-disabled` | `#6B6B6B` | Text on a disabled primary button only |
 | `line` | `#E4E2DC` | Section borders, header and list dividers |
 | `line-subtle` | `#EEECE7` | Dividers between rows inside a section |
 | `line-strong` | `#D6D3CC` | Input borders, secondary button borders |
@@ -79,7 +80,7 @@ Use at most two weights per screen besides 400. All number columns use
 
 **Primary button.** 48px tall, full width, `ink` background, white 15/500 text, optional
 16px stroke icon (1.6px stroke) with 8px gap. Disabled: `surface-muted` background,
-`#6B6B6B` text, `not-allowed` cursor.
+`ink-disabled` text, `not-allowed` cursor.
 
 **Secondary button.** 44px tall, white background, 1px `line-strong` border, `ink` 14/400 text.
 

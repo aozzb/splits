@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: splits
+      POSTGRES_PASSWORD: splits
+      POSTGRES_DB: splits
+    ports:
+      # 5433 on the host, so it can run beside a Postgres already installed on 5432.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Runs once, when the data volume is first created.
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP: the temporary server used during init listens only on a socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U splits -d splits"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:

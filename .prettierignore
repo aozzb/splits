@@ -1,0 +1,7 @@
+.next
+node_modules
+drizzle
+package-lock.json
+next-env.d.ts
+# Hand-written docs keep their own line wrapping.
+*.md
