@@ -289,16 +289,28 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
   - Non-members got a 404 from every expense page and action, also when using their own group's ID
     with someone else's expense. Bad input changed nothing.
   - Screens compared with the reference images at 390px and 1280px wide.
+  - Live: the owner ran the full checklist with two Google accounts, and everything worked: equal and
+    exact splits, the "left to assign" line, a double-clicked Save, a conflicting edit and a delete.
 - **Known gaps (deferred):**
-  - The live site has not been checked yet.
   - A conflict discards what the second person typed.
   - Deleted expenses can't be restored until CP6 adds undo.
   - iPhones may zoom in when a field is tapped, because the design's text size is under 16px. Check
     this on a real phone in CP7.
   - The browser and access checks were temporary scripts. CP6 and CP8 add permanent ones.
-- **Interview questions:** (answers to be added after we discuss them)
-  1. The browser already works out each person's share. Why does the server work it out again?
-  2. You press Save, the expense is saved, but the reply is lost, so you press Save again. What stops
-     it being saved twice, and what if you changed the amount in between?
-  3. Two people open the same expense and both save. What happens to the second one, and why not just
-     let the last save win?
+- **Interview questions:**
+  1. **The browser already works out each person's share. Why does the server work it out again?**
+     Because the server can't trust the browser. Anyone can send a request with made-up numbers,
+     without using our form. The browser's calculation is only there to show the result while someone
+     types; the server's is the one that counts. Both run the same CP3 code, so they agree.
+  2. **You press Save, the expense is saved, but the reply is lost, so you press Save again. What
+     stops it being saved twice, and what if you changed the amount in between?** The idempotency key:
+     a random ID the form sends with every attempt. The server sees that the key was already used and
+     returns the first expense. If the amount changed, the details no longer match, so the server
+     refuses and says so. Reporting success would hide that the new amount was never saved.
+  3. **Two people open the same expense and both save. What happens to the second one, and why not
+     just let the last save win?** Each edit sends the version number it started from. The first save
+     moves the expense from version 1 to 2. The second still says version 1, so it is refused, and that
+     person sees the latest version. If the last save won, the first person's change would disappear
+     without anyone noticing.
+     - *Not the same as question 2:* the idempotency key stops one request from being saved twice. The
+       version stops two different edits from overwriting each other.
