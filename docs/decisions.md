@@ -195,3 +195,47 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
 - **Options considered:** rely on code review.
 - **Why:** these rules are easy to break by accident and hard to spot afterwards.
 - **Trade-off:** a genuine exception would need an explicit lint comment.
+
+## CP4 Expenses
+
+### The server works out the split again
+- **What:** the browser sends what was typed (percentages, shares), and the server calculates amounts.
+- **Options considered:** trust the amounts the browser shows.
+- **Why:** anyone can send a request with any numbers. Both sides use the same CP3 code, so the saved
+  amounts match what the form showed.
+- **Trade-off:** the calculation runs twice, which costs almost nothing.
+
+### Idempotency key per opened form
+- **What:** each form sends a random key. The same key with the same details returns the first expense.
+  The same key with different details is refused.
+- **Options considered:** only disable the button; treat any repeat of a key as success.
+- **Why:** a disabled button can't help when the reply is lost after saving. Calling changed details a
+  success would hide that they were never saved.
+- **Trade-off:** in that rare case the person has to open the saved expense and edit it.
+
+### Optimistic locking for edits
+- **What:** every edit sends the version it started from, and is refused if there is a newer one.
+- **Options considered:** last save wins; locking an expense while someone has it open.
+- **Why:** last-save-wins silently loses someone's change. A lock would get stuck when a person closes
+  their laptop.
+- **Trade-off:** the second person must make their change again.
+
+### Conflicts are a normal result, not HTTP 409
+- **What:** server actions show conflicts as a message on the page.
+- **Options considered:** separate API routes that return a 409 status.
+- **Why:** server actions have no simple way to set that status, and separate routes would need their
+  own access checks.
+- **Trade-off:** tools that watch status codes can't count conflicts.
+
+### Lock the group, and check the version too
+- **What:** saves lock the group's row, and edits also check the version.
+- **Options considered:** only one of the two.
+- **Why:** they cover different gaps. The lock orders saves that arrive together. The version covers the
+  minutes between opening a form and pressing Save.
+- **Trade-off:** two saves in the same group can't run at exactly the same time.
+
+### Expense dates are days, up to today in India
+- **What:** dates are stored without a time, and "today" uses Indian time.
+- **Options considered:** the server's clock, which is UTC; allowing future dates.
+- **Why:** in UTC, "today" would be wrong in India until 5:30 am. A future date is nearly always a typo.
+- **Trade-off:** someone in a time zone ahead of India may briefly be unable to pick their own today.

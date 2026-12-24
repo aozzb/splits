@@ -59,3 +59,11 @@ export function formatPaise(paise: number, { signed = false } = {}): string {
   const sign = paise < 0 ? "\u2212" : signed && paise > 0 ? "+" : "";
   return `${sign}₹${rupees}.${String(remainder).padStart(2, "0")}`;
 }
+
+/** 3333 → "33.33%", 2500 → "25%". Takes hundredths of a percent. */
+export function formatPercent(hundredths: number): string {
+  if (!Number.isSafeInteger(hundredths)) throw new RangeError(`Not whole: ${hundredths}`);
+  const decimals = hundredths % 100;
+  const whole = (hundredths - decimals) / 100;
+  return decimals === 0 ? `${whole}%` : `${whole}.${String(decimals).padStart(2, "0")}%`;
+}

@@ -70,7 +70,7 @@ export async function findInvitedGroup(db: Db, token: string) {
 // --- Writing. Each change and its activity row share one transaction.
 
 /** Makes changes to the same group take turns, so each one sees the result of the last. */
-async function lockGroup(tx: Db, groupId: string) {
+export async function lockGroup(tx: Db, groupId: string) {
   const [group] = await tx.select().from(groups).where(eq(groups.id, groupId)).for("update");
   if (!group) throw new Error(`Group ${groupId} not found`);
   return group;

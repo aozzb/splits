@@ -1,22 +1,16 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireMember } from "@/auth/member";
 import { requireUser } from "@/auth/session";
 import type { FormState } from "@/components/single-field-form";
 import { db } from "@/db/client";
+import { refreshAndGo } from "@/lib/navigation";
 import { createGroup, joinWithInvite, renameGroup, replaceInvite, setGroupArchived } from "./data";
 import { groupNameSchema, inviteLinkSchema, inviteTokenSchema } from "./schemas";
 
 // Anyone can call these directly over HTTP, with any input. Each one must check the session
 // and the input itself, whatever the page that shows the form already checked.
-
-/** Drops the pages cached in the browser, so the next screen shows the change. */
-function refreshAndGo(path: string): never {
-  revalidatePath("/", "layout");
-  redirect(path);
-}
 
 const invalid = (error: { issues: { message: string }[] }, value: unknown): FormState => ({
   error: error.issues[0]?.message,
