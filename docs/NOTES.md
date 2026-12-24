@@ -359,13 +359,25 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
   - Non-members got a 404 from every new page and action. Bad input changed nothing.
   - The CP4 browser checks were run again, because parts of the expense form are now shared.
   - Screens compared with the reference images at 390px and 1280px wide.
+  - Live: the owner ran the live checklist, built around a hand-worked example, and it all worked.
 - **Known gaps (deferred):**
-  - The live site has not been checked yet.
   - The suggestions sometimes need one payment more than the true minimum.
   - Deleted payments can't be restored. They can be recorded again.
   - Speed with thousands of expenses is measured in CP9.
-- **Interview questions:** (answers to be added after we discuss them)
-  1. Why do we work out balances every time instead of storing each person's balance?
-  2. How does the settle-up method work, and does it always give the fewest payments?
-  3. Two people record the same ₹500 payment at the same moment. Why doesn't the idempotency key
-     catch it, and what does?
+- **Interview questions:**
+  1. **Why do we work out balances every time instead of storing each person's balance?** A stored
+     balance is a second copy of the truth. If one update is missed, it no longer matches the expenses,
+     and nobody knows which is right. Working it out from the expenses and payments always gives the
+     right answer. The cost is a little more work on each page view.
+  2. **How does the settle-up method work, and does it always give the fewest payments?** The person
+     who owes the most pays the person who is owed the most, as much as possible. At least one of them
+     is now settled. Repeat until everyone is at zero. It never needs more than one payment fewer than
+     the number of people, but it isn't always the fewest: finding that is NP-hard, so it gets very
+     slow for large groups.
+  3. **Two people record the same ₹500 payment at the same moment. Why doesn't the idempotency key
+     catch it, and what does?** Each person's form makes its own key, so they look like two different
+     payments. The debt check catches it. Locking the group makes the two saves take turns. The first
+     clears the ₹500. The second then works out the balances again, finds nothing is owed, and is
+     refused.
+     - *Three protections, three problems:* the idempotency key stops one request being saved twice. The
+       version stops two edits overwriting each other. The debt check stops paying more than is owed.
