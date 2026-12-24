@@ -161,7 +161,7 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
 - **Options considered:** round each part normally; give all the leftover to the payer or last person.
 - **Why:** normal rounding can add up to more or less than the total. This method is always exact and
   keeps everyone within one paisa of their true part.
-- **Trade-off:** the same member tends to win ties, by at most one paisa per expense.
+- **Trade-off:** the same member tends to be charged the extra paisa, at most one per expense.
 
 ### Percentages must add up to exactly 100%
 - **What:** 33.33% three times is rejected, with 0.01% left to assign.
