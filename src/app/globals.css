@@ -47,7 +47,7 @@
 }
 
 @theme inline {
-  --font-serif: var(--font-instrument-serif), serif;
+  --font-serif: var(--font-instrument-serif), var(--font-source-serif), serif;
   --font-sans: var(--font-instrument-sans), sans-serif;
   --font-mono: var(--font-plex-mono), monospace;
 }

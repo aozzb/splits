@@ -1,6 +1,13 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { formatPaise, MAX_AMOUNT_PAISE, parsePercent, parseRupees, parseShares } from "./money";
+import {
+  formatPaise,
+  formatPercent,
+  MAX_AMOUNT_PAISE,
+  parsePercent,
+  parseRupees,
+  parseShares,
+} from "./money";
 
 const RUNS = { numRuns: 1000 };
 
@@ -124,5 +131,18 @@ describe("formatPaise", () => {
       }),
       RUNS,
     );
+  });
+});
+
+describe("formatPercent", () => {
+  it.each([
+    [0, "0%"],
+    [1, "0.01%"],
+    [1250, "12.50%"],
+    [3333, "33.33%"],
+    [10_000, "100%"],
+  ])("shows %i as %s", (hundredths, expected) => {
+    expect(formatPercent(hundredths)).toBe(expected);
+    expect(parsePercent(expected)).toEqual({ ok: true, value: hundredths });
   });
 });

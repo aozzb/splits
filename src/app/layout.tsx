@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { mono, sans, serif } from "./fonts";
+import { mono, rupee, sans, serif } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +10,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html
+      lang="en-IN"
+      className={`${serif.variable} ${rupee.variable} ${sans.variable} ${mono.variable}`}
+    >
       <body>
         <div className="mx-auto flex min-h-dvh max-w-app flex-col">{children}</div>
       </body>

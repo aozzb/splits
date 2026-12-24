@@ -249,3 +249,56 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
      any failure to a simple example. We know they work because we broke the code on purpose in nine
      ways and the tests caught each one. That is also how we found that they first checked nothing,
      because of a missing `await`.
+
+## CHECKPOINT 4: Expenses
+
+- **Built:** you can add, edit and delete expenses in a group, split equally, by exact amounts, by
+  percentage or by shares. The form shows how much is left to assign as you type. The group page
+  lists expenses with the total and your share. Submitting twice saves one expense, and nobody can
+  overwrite someone else's edit without knowing. The member list moved to its own page.
+- **How it works:** what happens when you add an expense:
+  1. As you type, `evaluate` in `src/expenses/form.ts` turns the text into paise and runs the same
+     `splitExpense` code from CP3. "Save expense" stays disabled until it adds up.
+  2. Save calls `createExpenseAction` with the details and a random key made when you first press it.
+  3. The action calls `requireMember`, checks the input with Zod, and passes it to `createExpense`.
+  4. `createExpense` opens a transaction and locks the group. It works out the split again itself,
+     and checks that everyone in it is a member.
+  5. If the key was already used for the same details, it returns that expense and saves nothing new.
+  6. Otherwise it saves the expense, its splits and an activity row, and checks that the saved splits
+     equal the total. If any step fails, nothing is kept.
+  - Editing works the same way but sends the version you were looking at. If the version in the
+    database is newer, nothing is saved and you see the latest one.
+- **Read the code in this order:**
+  1. `src/expenses/data.ts`: the heart of this checkpoint. Read `createExpense`, then `updateExpense`.
+  2. `src/expenses/actions.ts`: access checks, input checks and error messages.
+  3. `src/expenses/form.ts`: what the form works out while you type, without any React.
+  4. `src/expenses/expense-form.tsx`: the form itself. Look at `run` and `save`.
+  5. `src/expenses/data.db.test.ts`: double submits, competing edits and failures as tests.
+- **Files:** created `src/expenses/`, the expense and members pages, the tabs, checkbox, segmented
+  control and close-bar components, `src/lib/dates.ts` and `src/lib/navigation.ts`. Changed the group
+  page, fonts, `src/groups/` and `src/domain/money.ts` (added `formatPercent`).
+- **Problems encountered:** none that needed a redesign. Next's automatic fallback font would have
+  supplied its own "₹" before Source Serif 4, so it is turned off for Instrument Serif.
+- **Verified:**
+  - `lint`, `typecheck`, `build`, 194 unit tests and 47 database tests pass.
+  - Database tests: 10 identical submits at once create one expense. Of 10 edits at once, one is saved
+    and 9 are told about the conflict. A failed save leaves nothing behind.
+  - In a real browser: a double submit sent two requests and created one expense. When the reply was
+    lost after saving, pressing Save again did not duplicate it. In two tabs, the second save showed
+    the conflict and the latest values.
+  - Non-members got a 404 from every expense page and action, also when using their own group's ID
+    with someone else's expense. Bad input changed nothing.
+  - Screens compared with the reference images at 390px and 1280px wide.
+- **Known gaps (deferred):**
+  - The live site has not been checked yet.
+  - A conflict discards what the second person typed.
+  - Deleted expenses can't be restored until CP6 adds undo.
+  - iPhones may zoom in when a field is tapped, because the design's text size is under 16px. Check
+    this on a real phone in CP7.
+  - The browser and access checks were temporary scripts. CP6 and CP8 add permanent ones.
+- **Interview questions:** (answers to be added after we discuss them)
+  1. The browser already works out each person's share. Why does the server work it out again?
+  2. You press Save, the expense is saved, but the reply is lost, so you press Save again. What stops
+     it being saved twice, and what if you changed the amount in between?
+  3. Two people open the same expense and both save. What happens to the second one, and why not just
+     let the last save win?
