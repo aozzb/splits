@@ -48,7 +48,7 @@ Load with `next/font/google`.
 |---|---|---|---|
 | Wordmark | Instrument Serif | 24 / 400 | "Splits" in the top bar |
 | Display amount | Instrument Serif | 52 / 400, line-height 1.05, letter-spacing −0.5px | Home overall balance |
-| Amount input | Instrument Serif | 44 / 400 | Add expense amount, with "₹" in the same font |
+| Amount input | Instrument Serif | 44 / 400 | Add expense amount |
 | Page title | Instrument Serif | 40 / 400 | Group name |
 | Body | Instrument Sans | 15–16 / 400–500 | Row titles 16/500, body 15 |
 | Small | Instrument Sans | 13 / 400 | Meta lines, labels |
@@ -56,6 +56,8 @@ Load with `next/font/google`.
 | Section label | Instrument Sans | 13 / 600, uppercase, letter-spacing 0.06em | "GROUPS", "SETTLE UP" |
 | Amounts in lists | IBM Plex Mono | 15 / 500 | All money in rows, right-aligned |
 | Ledger meta | IBM Plex Mono | 12 / 400 | "NET ₹0.00", "Assigned ₹2,250.00 of ₹2,400.00" |
+
+Instrument Serif has no "₹", so large amounts take that one character from Source Serif 4.
 
 Use at most two weights per screen besides 400. All number columns use
 `font-variant-numeric: tabular-nums`.

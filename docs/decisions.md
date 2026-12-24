@@ -107,3 +107,48 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
 - **Options considered:** v4, the stable release; a version range.
 - **Why:** v5 is built for the App Router and is our chosen stack. Betas can break between versions.
 - **Trade-off:** we have to update it, including security fixes, on purpose.
+
+## CP2 Groups and invites
+
+### A 404 for everyone outside the group
+- **What:** a missing group, a badly formed ID and someone else's group all give the same 404.
+- **Options considered:** "403 access denied" for groups that exist.
+- **Why:** a 403 would confirm that a group exists.
+- **Trade-off:** someone who opens a group link before joining sees a less specific message.
+
+### Every action checks access itself
+- **What:** each group action starts with `requireMember`, even though its page already did.
+- **Options considered:** rely on the page's check.
+- **Why:** an action can be called directly over HTTP without ever opening the page.
+- **Trade-off:** one small extra query per action.
+
+### Joining needs a button press
+- **What:** opening an invite link shows the group. Pressing "Join group" joins it.
+- **Options considered:** join as soon as the link is opened, as the plan first said.
+- **Why:** browsers and chat apps load links by themselves, and loading a page should not change data.
+- **Trade-off:** one extra tap.
+
+### Reusable invite links that last 7 days
+- **What:** one working link per group. Several people can use it, and "Replace link" ends it.
+- **Options considered:** single-use links; invites tied to an email address.
+- **Why:** one link pasted in a group chat is how people will really share it.
+- **Trade-off:** anyone it is forwarded to can join until it expires or is replaced.
+
+### No roles inside a group
+- **What:** any member can invite, rename, archive and restore.
+- **Options considered:** an owner or admin role.
+- **Why:** groups are friends who trust each other. Every change is logged and can be undone.
+- **Trade-off:** we would need a migration to add roles later.
+
+### Lock the group while changing it
+- **What:** rename, archive, join and replace-link first lock the group's row.
+- **Options considered:** no lock, relying only on database constraints.
+- **Why:** changes to one group take turns, so nobody can join with a link that was just replaced,
+  and the log's "before" value is always right.
+- **Trade-off:** simultaneous changes to the same group wait briefly for each other.
+
+### "₹" from Source Serif 4
+- **What:** large serif amounts will take only the "₹" from Source Serif 4, starting in CP4.
+- **Options considered:** the browser's fallback; Noto Serif Display; Playfair Display; Plex Mono.
+- **Why:** Instrument Serif has no "₹". Source Serif 4 is a serif and stays solid at large sizes.
+- **Trade-off:** one more small font to load.

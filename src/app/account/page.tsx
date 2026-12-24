@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { signOut } from "@/auth";
 import { requireUser } from "@/auth/session";
-import { Button } from "@/components/button";
+import { SubmitButton } from "@/components/submit-button";
 import { TopBar } from "@/components/top-bar";
 
 export const metadata: Metadata = { title: "Account · Splits" };
@@ -30,7 +30,7 @@ export default async function AccountPage() {
           </div>
         </dl>
         <form action={signOutAction} className="px-5 pt-4 pb-7">
-          <Button variant="secondary">Sign out</Button>
+          <SubmitButton variant="secondary">Sign out</SubmitButton>
         </form>
       </main>
     </>

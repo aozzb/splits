@@ -138,3 +138,53 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
      total, then save the expense, its splits and the activity entry in one transaction. If
      anything fails, nothing is saved. A database trigger could also do this, but it would hide
      money rules in the database, away from the tested code in `src/domain`.
+
+## CHECKPOINT 2: Groups and invites
+
+- **Built:** you can create, rename, archive and restore groups, see who is in them, and invite
+  people with a link that lasts 7 days. The home page lists your groups, with archived ones at the
+  bottom. Only members can see or change a group; everyone else gets a 404. Balances and expenses
+  are not on these screens yet.
+- **How it works:** what happens when a friend uses your invite link:
+  1. You press "Create link". `replaceInvite` ends any older link and saves a new random token that
+     expires in 7 days.
+  2. Your friend opens `/invite/<token>`. If they are signed out, they go to
+     `/signin?next=/invite/<token>` and come back after Google. `safePath` only allows return paths
+     inside Splits.
+  3. The page looks up the token and shows the group's name and member count. Opening it changes
+     nothing.
+  4. They press "Join group", which calls `joinGroupAction`. In one transaction it locks the group,
+     checks that the link is still valid, adds the member and writes the activity log.
+  5. They land on the group page. It calls `requireMember`, which now finds them in the group.
+- **Read the code in this order:**
+  1. `src/auth/member.ts`: `requireMember`, the check that protects every group page and action.
+  2. `src/groups/actions.ts`: what each form calls. Notice that each action checks access first.
+  3. `src/groups/data.ts`: the queries and transactions. Look at `joinWithInvite`.
+  4. `src/groups/schemas.ts`: the input rules.
+  5. `src/app/groups/[groupId]/page.tsx`: how a page uses all of this.
+  6. `src/groups/data.db.test.ts`: the rules shown as tests.
+- **Files:** created `src/groups/`, `src/auth/member.ts`, `src/db/types.ts`, the group, invite, join
+  and not-found pages, form, avatar, icon and back-bar components, and `src/lib/time.ts` and
+  `src/lib/safe-path.ts`. Changed the home, sign-in and account pages, layout, button,
+  `src/auth/session.ts` and `docs/design.md` (the "₹" note).
+- **Problems encountered:** none in the app. The first version of the access test expected a 404
+  everywhere, but Next itself answers 409 when an action is sent to a page that doesn't use it.
+- **Verified:** (locally)
+  - `lint`, `typecheck`, `build`, 60 unit tests and 30 database tests pass.
+  - On the running app, a non-member got a 404 from all three group pages, and from the rename,
+    archive, restore, create-link and replace-link actions. A signed-out person was sent to sign
+    in. The database was unchanged after every attempt, and the same requests worked for a member.
+  - Joining 10 times at once adds one member and one log entry.
+  - Expired, replaced and made-up links, and links to archived groups, are refused.
+  - Screens compared with the reference images at 390px and 1280px wide.
+- **Known gaps (deferred):**
+  - The live site and the "Copy link" button have not been checked yet.
+  - Nobody can leave a group or be removed from one. The plan doesn't include it.
+  - The non-member checks above were run from a temporary script. CP6 adds them as permanent tests.
+  - Balances (CP5) and the expenses, balances and activity tabs (CP4 to CP6) are left out.
+- **Interview questions:** (answers to be added after we discuss them)
+  1. The edit page already returns a 404 to non-members. Why must the rename action check
+     membership again?
+  2. Why does opening an invite link show a "Join" button instead of joining straight away?
+  3. Two people press "Join" and "Replace link" at the same moment. What could go wrong, and how
+     does the code prevent it?
