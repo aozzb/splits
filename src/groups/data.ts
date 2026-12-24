@@ -1,0 +1,188 @@
+import { randomBytes } from "node:crypto";
+import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { activityLog, groupMembers, groups, invites, users } from "@/db/schema";
+import type { Db } from "@/db/types";
+
+// Nothing here checks who is asking. Callers must go through requireMember first; the only
+// exceptions are creating a group and using an invite, where the person is not a member yet.
+
+const now = sql`now()`;
+
+// --- Reading
+
+const memberCount = (db: Db) =>
+  db.$count(groupMembers, eq(groupMembers.groupId, groups.id)).as("member_count");
+
+export function listGroups(db: Db, userId: string) {
+  return db
+    .select({
+      id: groups.id,
+      name: groups.name,
+      archivedAt: groups.archivedAt,
+      updatedAt: groups.updatedAt,
+      memberCount: memberCount(db),
+    })
+    .from(groupMembers)
+    .innerJoin(groups, eq(groups.id, groupMembers.groupId))
+    .where(eq(groupMembers.userId, userId))
+    .orderBy(desc(groups.updatedAt));
+}
+
+/** The group, or undefined if it does not exist or this user is not in it. */
+export async function findGroupAsMember(db: Db, groupId: string, userId: string) {
+  const [group] = await db
+    .select({ id: groups.id, name: groups.name, archivedAt: groups.archivedAt })
+    .from(groupMembers)
+    .innerJoin(groups, eq(groups.id, groupMembers.groupId))
+    .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
+  return group;
+}
+
+export function listMembers(db: Db, groupId: string) {
+  return db
+    .select({ id: users.id, name: users.name, email: users.email })
+    .from(groupMembers)
+    .innerJoin(users, eq(users.id, groupMembers.userId))
+    .where(eq(groupMembers.groupId, groupId))
+    .orderBy(asc(groupMembers.joinedAt), asc(users.id));
+}
+
+export async function findActiveInvite(db: Db, groupId: string) {
+  const [invite] = await db
+    .select({ token: invites.token, expiresAt: invites.expiresAt })
+    .from(invites)
+    .where(and(eq(invites.groupId, groupId), gt(invites.expiresAt, now)))
+    .orderBy(desc(invites.createdAt))
+    .limit(1);
+  return invite;
+}
+
+/** What a valid invite may reveal to someone outside the group. */
+export async function findInvitedGroup(db: Db, token: string) {
+  const [group] = await db
+    .select({ id: groups.id, name: groups.name, memberCount: memberCount(db) })
+    .from(invites)
+    .innerJoin(groups, eq(groups.id, invites.groupId))
+    .where(and(eq(invites.token, token), gt(invites.expiresAt, now), isNull(groups.archivedAt)));
+  return group;
+}
+
+// --- Writing. Each change and its activity row share one transaction.
+
+/** Makes changes to the same group take turns, so each one sees the result of the last. */
+async function lockGroup(tx: Db, groupId: string) {
+  const [group] = await tx.select().from(groups).where(eq(groups.id, groupId)).for("update");
+  if (!group) throw new Error(`Group ${groupId} not found`);
+  return group;
+}
+
+export function createGroup(db: Db, { name, actorId }: { name: string; actorId: string }) {
+  return db.transaction(async (tx) => {
+    const [group] = await tx.insert(groups).values({ name, createdBy: actorId }).returning();
+    const groupId = group!.id;
+    await tx.insert(groupMembers).values({ groupId, userId: actorId });
+    await tx.insert(activityLog).values({
+      groupId,
+      actorId,
+      action: "group.created",
+      entityType: "group",
+      entityId: groupId,
+      after: { name },
+    });
+    return groupId;
+  });
+}
+
+export function renameGroup(
+  db: Db,
+  { groupId, name, actorId }: { groupId: string; name: string; actorId: string },
+) {
+  return db.transaction(async (tx) => {
+    const group = await lockGroup(tx, groupId);
+    if (group.name === name) return;
+    await tx.update(groups).set({ name, updatedAt: now }).where(eq(groups.id, groupId));
+    await tx.insert(activityLog).values({
+      groupId,
+      actorId,
+      action: "group.renamed",
+      entityType: "group",
+      entityId: groupId,
+      before: { name: group.name },
+      after: { name },
+    });
+  });
+}
+
+export function setGroupArchived(
+  db: Db,
+  { groupId, archived, actorId }: { groupId: string; archived: boolean; actorId: string },
+) {
+  return db.transaction(async (tx) => {
+    const group = await lockGroup(tx, groupId);
+    if ((group.archivedAt !== null) === archived) return;
+    await tx
+      .update(groups)
+      .set({ archivedAt: archived ? now : null, updatedAt: now })
+      .where(eq(groups.id, groupId));
+    await tx.insert(activityLog).values({
+      groupId,
+      actorId,
+      action: archived ? "group.archived" : "group.restored",
+      entityType: "group",
+      entityId: groupId,
+      before: { archived: !archived },
+      after: { archived },
+    });
+  });
+}
+
+/** Ends any current link and creates a new one. Does nothing if the group is archived. */
+export function replaceInvite(db: Db, { groupId, actorId }: { groupId: string; actorId: string }) {
+  return db.transaction(async (tx) => {
+    const group = await lockGroup(tx, groupId);
+    if (group.archivedAt) return;
+    await tx
+      .update(invites)
+      .set({ expiresAt: now })
+      .where(and(eq(invites.groupId, groupId), gt(invites.expiresAt, now)));
+    await tx.insert(invites).values({
+      groupId,
+      createdBy: actorId,
+      token: randomBytes(32).toString("base64url"),
+      expiresAt: sql`now() + interval '7 days'`,
+    });
+  });
+}
+
+/** Returns the group's id, or null if the invite can't be used. Joining twice is harmless. */
+export function joinWithInvite(db: Db, { token, userId }: { token: string; userId: string }) {
+  return db.transaction(async (tx) => {
+    const [invite] = await tx
+      .select({ groupId: invites.groupId })
+      .from(invites)
+      .where(eq(invites.token, token));
+    if (!invite) return null;
+
+    // Check the invite only once we hold the lock, in case it was being replaced meanwhile.
+    const { groupId } = invite;
+    await lockGroup(tx, groupId);
+    if (!(await findInvitedGroup(tx, token))) return null;
+
+    const joined = await tx
+      .insert(groupMembers)
+      .values({ groupId, userId })
+      .onConflictDoNothing()
+      .returning();
+    if (joined.length > 0) {
+      await tx.update(groups).set({ updatedAt: now }).where(eq(groups.id, groupId));
+      await tx.insert(activityLog).values({
+        groupId,
+        actorId: userId,
+        action: "member.joined",
+        entityType: "member",
+        entityId: userId,
+      });
+    }
+    return groupId;
+  });
+}

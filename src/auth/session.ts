@@ -23,9 +23,12 @@ export const getCurrentUser = cache(async () => {
   return user ?? null;
 });
 
-/** Call at the top of every protected page and action. */
-export async function requireUser() {
+/**
+ * Call first in every protected page and action. Group pages and actions use requireMember.
+ * Pass returnTo to bring the person back to that path after they sign in.
+ */
+export async function requireUser(returnTo?: string) {
   const user = await getCurrentUser();
-  if (!user) redirect("/signin");
+  if (!user) redirect(returnTo ? `/signin?next=${encodeURIComponent(returnTo)}` : "/signin");
   return user;
 }

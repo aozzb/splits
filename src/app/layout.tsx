@@ -12,7 +12,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body>
-        <div className="mx-auto max-w-app">{children}</div>
+        <div className="mx-auto flex min-h-dvh max-w-app flex-col">{children}</div>
       </body>
     </html>
   );

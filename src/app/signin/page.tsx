@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 import { getCurrentUser } from "@/auth/session";
-import { Button } from "@/components/button";
+import { SubmitButton } from "@/components/submit-button";
 import { TopBar } from "@/components/top-bar";
+import { safePath } from "@/lib/safe-path";
 
 export const metadata: Metadata = { title: "Sign in · Splits" };
 
@@ -20,12 +21,13 @@ function errorMessage(code: string) {
 }
 
 export default async function SignInPage({ searchParams }: PageProps<"/signin">) {
-  if (await getCurrentUser()) redirect("/");
-  const { error } = await searchParams;
+  const { error, next } = await searchParams;
+  const redirectTo = safePath(next);
+  if (await getCurrentUser()) redirect(redirectTo);
 
   async function signInWithGoogle() {
     "use server";
-    await signIn("google", { redirectTo: "/" });
+    await signIn("google", { redirectTo });
   }
 
   return (
@@ -42,7 +44,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/signin">)
           </p>
         )}
         <form action={signInWithGoogle} className="px-5 pt-4 pb-7">
-          <Button variant="primary">Continue with Google</Button>
+          <SubmitButton variant="primary">Continue with Google</SubmitButton>
         </form>
       </main>
     </>
