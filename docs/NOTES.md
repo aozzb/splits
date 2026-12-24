@@ -4,8 +4,6 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
 
 ## CHECKPOINT 0: Setup
 
-**Status:** working locally and live at https://splits-ebon-two.vercel.app/
-
 - **Built:** a small Next.js app with two pages. The home page shows the wordmark and a link.
   The health page asks the database a trivial question and reports whether it answered. Behind
   them: the design tokens and fonts, checked configuration, a local Postgres in Docker with
@@ -38,14 +36,14 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
   - With `DATABASE_URL` missing, checking only in `instrumentation.ts` logged the error but left
     the server running. Also checking in `next.config.ts` makes it exit.
   - `next dev` created an `AGENTS.md` file by itself. Turned off in `next.config.ts`.
-- **Verified (locally):**
+- **Verified:**
   - `lint`, `typecheck`, `build` and `test` (8 tests) all pass.
   - `/health` shows "Connected" in dev and production mode. With Postgres stopped it shows
     "Not connected" with no technical details, and it recovers once Postgres is back.
   - `dev`, `build` and `start` each exit with code 1 when `DATABASE_URL` is empty.
   - Both pages checked at 390px and 1280px wide.
-- **Verified (live):** `/health` returned "Connected" on 3 requests in a row: 44 ms for the first,
-  then 4 ms and 3 ms. The functions run in Singapore (`sin1`) and the page is not cached.
+  - Live at https://splits-ebon-two.vercel.app/: `/health` returned "Connected" on 3 requests in a row: 44 ms for the first,
+    then 4 ms and 3 ms. The functions run in Singapore (`sin1`) and the page is not cached.
 - **Known gaps (deferred):**
   - Instrument Serif and Instrument Sans have no "₹" character, so browsers borrow it from another
     font. IBM Plex Mono has it. Decide what to do in CP2, where large amounts first appear.
@@ -77,8 +75,6 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
 
 ## CHECKPOINT 1: Schema and auth
 
-**Status:** built and tested locally. Real Google sign-in and the live site are not checked yet.
-
 - **Built:** all 9 database tables in one migration, and Google sign-in. Signed-out visitors are
   sent to `/signin`. Signed-in users see their name on the home page and can open `/account` from
   the initials button to see their details and sign out. `/health` is still public.
@@ -107,20 +103,38 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
   - Drizzle builds descending indexes with `NULLS LAST`, but its queries sort with plain `DESC`,
     which means `NULLS FIRST`. Postgres can't use such an index for sorting. Fixed with
     `.nullsFirst()` before the migration was applied anywhere.
-- **Verified (locally):**
+- **Verified:**
   - `lint`, `typecheck`, `build`, 18 unit tests and 17 database tests pass.
   - Signed out, `/` and `/account` redirect to `/signin`. A tampered cookie does the same.
   - With a test user, `/` and `/account` show the right name and email. After deleting that user,
     the same cookie no longer works.
   - The sign-in endpoint redirects to Google with the correct return address.
   - `test:db` refused to run against the dev database.
+  - Live: signed-out visits to `/` and `/account` redirect to `/signin`. The owner signed in with
+    Google and saw the right name, including with an account not on Google's test user list. That
+    is expected: the list only applies until the Google app is published.
 - **Known gaps (deferred):**
   - Google sign-in does not work on Vercel preview URLs, because Google needs each return address
     registered in advance.
   - After signing in you always land on `/`. CP2 needs to return people to their invite link.
-- **Interview questions:** (answers to be added after we discuss them)
-  1. We use JWT sessions, so why does `requireUser()` still look the user up in the database?
-  2. The app will check group membership in code. Why should the database also reject an expense
-     whose payer is not in the group?
-  3. Why can't a CHECK constraint enforce that an expense's splits add up to its total, and what
-     will we do instead?
+- **Interview questions:**
+  1. **We use JWT sessions, so why does `requireUser()` still look the user up in the database?**
+     The cookie only proves who someone was when they signed in. It stays valid until it expires,
+     even if that user has since been deleted. Looking up the row catches this and treats them as
+     signed out; we tested it by deleting a user and reusing the cookie. It also means the name on
+     screen comes from the database, not an old copy. The cost is one small query per request. The
+     JWT still saves us a sessions table to store and clean up.
+  2. **The app will check group membership in code. Why should the database also reject an expense
+     whose payer is not in the group?** Code can have bugs, and there will be many actions, each of
+     which must remember the check. The database rule covers every write, including scripts and
+     future code. Without it, one mistake could put a stranger into a group's balances. The two
+     checks do different jobs: the code decides whether *you* may touch this group and shows a
+     clear response, while the database makes sure the saved data makes sense. The database does
+     not know who is signed in, so it can't replace the check in code.
+  3. **Why can't a CHECK constraint enforce that an expense's splits add up to its total, and what
+     will we do instead?** A CHECK looks only at the one row being saved. The total is in
+     `expenses` and the splits are several rows in `expense_splits`, so no single row can show
+     whether the sum is right. In CP4 the code will add up the splits and compare them with the
+     total, then save the expense, its splits and the activity entry in one transaction. If
+     anything fails, nothing is saved. A database trigger could also do this, but it would hide
+     money rules in the database, away from the tested code in `src/domain`.
