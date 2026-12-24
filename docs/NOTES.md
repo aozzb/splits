@@ -169,7 +169,7 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
   `src/auth/session.ts` and `docs/design.md` (the "₹" note).
 - **Problems encountered:** none in the app. The first version of the access test expected a 404
   everywhere, but Next itself answers 409 when an action is sent to a page that doesn't use it.
-- **Verified:** (locally)
+- **Verified:**
   - `lint`, `typecheck`, `build`, 60 unit tests and 30 database tests pass.
   - On the running app, a non-member got a 404 from all three group pages, and from the rename,
     archive, restore, create-link and replace-link actions. A signed-out person was sent to sign
@@ -177,14 +177,21 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
   - Joining 10 times at once adds one member and one log entry.
   - Expired, replaced and made-up links, and links to archived groups, are refused.
   - Screens compared with the reference images at 390px and 1280px wide.
+  - Live: the owner ran the full checklist with two Google accounts, and everything worked: create,
+    copy the link, join, rename and archive, and "Not found" for a non-member.
 - **Known gaps (deferred):**
-  - The live site and the "Copy link" button have not been checked yet.
   - Nobody can leave a group or be removed from one. The plan doesn't include it.
   - The non-member checks above were run from a temporary script. CP6 adds them as permanent tests.
   - Balances (CP5) and the expenses, balances and activity tabs (CP4 to CP6) are left out.
-- **Interview questions:** (answers to be added after we discuss them)
-  1. The edit page already returns a 404 to non-members. Why must the rename action check
-     membership again?
-  2. Why does opening an invite link show a "Join" button instead of joining straight away?
-  3. Two people press "Join" and "Replace link" at the same moment. What could go wrong, and how
-     does the code prevent it?
+- **Interview questions:**
+  1. **The edit page already returns a 404 to non-members. Why must the rename action check
+     membership again?** An action is its own web address. Anyone can send it a request with any
+     group ID, without ever opening the page, so the page's check never runs. Someone could also
+     have opened the page while they still had access.
+  2. **Why does opening an invite link show a "Join" button instead of joining straight away?**
+     Opening a link should only read data. Browsers and chat apps load links by themselves, for
+     previews or speed, so a person could be added to a group without choosing to be.
+  3. **Two people press "Join" and "Replace link" at the same moment. What could go wrong, and how
+     does the code prevent it?** Join could see a valid link, then Replace could end that link, and
+     then Join would still add the person using a dead link. To prevent this, both lock the group's
+     row first, so one waits for the other. Join checks the link only after it has the lock.
