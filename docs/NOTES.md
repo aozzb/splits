@@ -230,11 +230,22 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
   - A search of `src/domain` for `parseFloat`, `toFixed` and `Math.round` finds nothing.
 - **Known gaps (deferred):**
   - Nothing on the site uses this code until CP4.
-  - Ties always favour the lowest member ID, so in a group the same person tends to get the extra
-    paisa. It is at most one paisa per expense.
-- **Interview questions:** (answers to be added after we discuss them)
-  1. Why store money as whole paise instead of a decimal number of rupees?
-  2. ₹100 is split equally between three people. Who gets the extra paisa, and why not choose
-     someone at random?
-  3. What do the random (property-based) tests give us that the known cases don't, and how do we
-     know that they really work?
+  - Ties always go to the lowest member ID, so in a group the same person tends to be charged the
+    extra paisa. It is at most one paisa per expense.
+- **Interview questions:**
+  1. **Why store money as whole paise instead of a decimal number of rupees?** Computers store most
+     decimals only approximately, so small errors creep in: in JavaScript, `4.35 * 100` gives
+     `434.99999999999994`. Whole numbers are exact, so adding and comparing amounts is always right.
+     Paise don't make division come out evenly, though: 10000 / 3 still leaves 1 paisa over, which
+     is why we need a rounding rule.
+  2. **₹100 is split equally between three people. Who gets the extra paisa, and why not choose
+     someone at random?** Two people get ₹33.33 and one gets ₹33.34. All three lost the same in
+     rounding, so the tie goes to the lowest member ID. That person is charged one paisa more. With a
+     random choice, the amounts in the form could differ from the saved ones, editing an expense could
+     move the paisa to someone else, and tests could not expect a fixed answer.
+  3. **What do the random (property-based) tests give us that the known cases don't, and how do we
+     know that they really work?** Known cases check only the examples we thought of. Random tests
+     check a rule, such as "the parts add up to the total", against 1,000 generated cases, and shrink
+     any failure to a simple example. We know they work because we broke the code on purpose in nine
+     ways and the tests caught each one. That is also how we found that they first checked nothing,
+     because of a missing `await`.
