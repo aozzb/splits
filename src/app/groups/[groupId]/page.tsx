@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireMember } from "@/auth/member";
-import { AvatarStack } from "@/components/avatar";
-import { BackBar } from "@/components/back-bar";
 import { ButtonLink } from "@/components/button";
 import { PlusIcon } from "@/components/icons";
-import { Tabs } from "@/components/tabs";
 import { db } from "@/db/client";
 import { formatPaise } from "@/domain/money";
 import { countExpenses, listExpenses } from "@/expenses/data";
 import { listMembers } from "@/groups/data";
-import { expenseCountLabel, memberCountLabel } from "@/groups/labels";
+import { GroupHeader } from "@/groups/group-header";
 import { formatDay } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Group · Splits" };
@@ -32,32 +29,19 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
 
   return (
     <>
-      <BackBar
-        back={{ href: "/", label: "Groups" }}
-        action={group.archivedAt ? undefined : { href: `${home}/invite`, label: "Invite" }}
+      <GroupHeader
+        group={group}
+        members={members}
+        expenseCount={total}
+        youId={user.id}
+        tab="expenses"
       />
       <main className="flex flex-1 flex-col">
-        <div className="px-5 pt-6 pb-4">
-          <h1 className="font-serif text-title leading-[1.2] break-words">{group.name}</h1>
-          <Link href={`${home}/members`} className="mt-1 flex min-h-11 items-center gap-3">
-            <AvatarStack people={members} youId={user.id} />
-            <span className="text-status text-ink-muted">
-              {memberCountLabel(members.length)} · {expenseCountLabel(total)}
-            </span>
-          </Link>
-        </div>
-        <Tabs label="Group" tabs={[{ href: home, label: "Expenses", active: true }]} />
         {notice === "deleted" && (
           <p role="status" className="border-b border-line px-5 py-4">
             Someone deleted that expense, so your change was not saved.
           </p>
         )}
-        {group.archivedAt && (
-          <p className="border-b border-line px-5 py-4 text-ink-muted">
-            This group is archived. To change it, tap the members above, then Edit group.
-          </p>
-        )}
-
         {expenses.length === 0 ? (
           <p className="px-5 py-7 text-ink-muted">
             {group.archivedAt ? "No expenses." : "No expenses yet. Add the first one."}

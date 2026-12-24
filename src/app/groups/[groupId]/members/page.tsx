@@ -5,6 +5,7 @@ import { BackBar } from "@/components/back-bar";
 import { ButtonLink } from "@/components/button";
 import { db } from "@/db/client";
 import { listMembers } from "@/groups/data";
+import { memberName } from "@/groups/member-name";
 
 export const metadata: Metadata = { title: "Members · Splits" };
 
@@ -30,9 +31,7 @@ export default async function MembersPage({ params }: PageProps<"/groups/[groupI
               className="flex items-center gap-3 border-b border-line-subtle py-4 last:border-b-0"
             >
               <Avatar person={member} isYou={member.id === user.id} size="row" />
-              <span className="min-w-0 font-medium break-words">
-                {member.id === user.id ? "You" : (member.name ?? member.email)}
-              </span>
+              <span className="min-w-0 font-medium break-words">{memberName(member, user.id)}</span>
             </li>
           ))}
         </ul>

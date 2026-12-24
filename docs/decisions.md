@@ -239,3 +239,42 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
 - **Options considered:** the server's clock, which is UTC; allowing future dates.
 - **Why:** in UTC, "today" would be wrong in India until 5:30 am. A future date is nearly always a typo.
 - **Trade-off:** someone in a time zone ahead of India may briefly be unable to pick their own today.
+
+## CP5 Balances and settle-up
+
+### Work out balances, don't store them
+- **What:** balances come from expenses and payments every time they are shown.
+- **Options considered:** a balance column updated with every change.
+- **Why:** a stored balance can drift from the expenses after a bug or a missed update, and nobody
+  would know which is right. This way there is only one source of truth.
+- **Trade-off:** more work on every page view. CP9 measures how much.
+
+### Largest debtor pays largest creditor
+- **What:** a greedy method with two heaps. It takes O(n log n) and at most n − 1 payments.
+- **Options considered:** finding the true minimum; showing who owes whom for each expense.
+- **Why:** finding the true minimum is NP-hard, so it gets very slow as groups grow. This is fast,
+  predictable, and usually gives the minimum anyway.
+- **Trade-off:** sometimes one payment more than needed. In a quick test with small round balances,
+  that happened about 4% of the time for 5 people and 20% for 10.
+
+### A payment can't be more than is owed
+- **What:** the server works out the balances again and refuses anything larger.
+- **Options considered:** allow any amount.
+- **Why:** when two people record the same payment, each has their own idempotency key. By the second
+  one the debt is gone, so this check stops it.
+- **Trade-off:** two part payments of the same debt are both accepted if they fit. The app can't tell
+  whether that was a mistake. Paying in advance can't be recorded.
+
+### Payments can be deleted but not edited
+- **What:** a wrong payment is deleted and recorded again.
+- **Options considered:** an edit form; no way to undo.
+- **Why:** a payment is only two people and an amount, so an edit form adds little. Having no way to
+  undo would make a mistake permanent.
+- **Trade-off:** correcting an amount takes two steps.
+
+### A test database per worker
+- **What:** each Vitest worker creates and wipes its own database, such as `splits_1_test`.
+- **Options considered:** run test files one after another; roll back a transaction after each test.
+- **Why:** files can run side by side. Rolling back would not work for tests that save at the same
+  moment from several connections.
+- **Trade-off:** a few extra databases in the local container.

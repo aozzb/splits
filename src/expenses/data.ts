@@ -1,7 +1,8 @@
 import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
-import { activityLog, expenses, expenseSplits, groupMembers, groups, users } from "@/db/schema";
+import { expenses, expenseSplits, groupMembers, users } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { splitExpense, type Split } from "@/domain/splits";
+import { logActivity } from "@/groups/activity";
 import { lockGroup } from "@/groups/data";
 import type { ExpenseInput } from "./schemas";
 
@@ -137,21 +138,17 @@ async function insertSplits(tx: Db, groupId: string, expenseId: string, next: Sn
   }
 }
 
-async function logChange(
-  tx: Db,
-  entry: {
-    groupId: string;
-    actorId: string;
-    expenseId: string;
-    action: "expense.created" | "expense.edited" | "expense.deleted";
-    before?: Snapshot;
-    after?: Snapshot;
-  },
-) {
-  const { expenseId, ...rest } = entry;
-  await tx.insert(activityLog).values({ ...rest, entityType: "expense", entityId: expenseId });
-  await tx.update(groups).set({ updatedAt: now }).where(eq(groups.id, entry.groupId));
-}
+type ExpenseChange = {
+  groupId: string;
+  actorId: string;
+  expenseId: string;
+  action: "expense.created" | "expense.edited" | "expense.deleted";
+  before?: Snapshot;
+  after?: Snapshot;
+};
+
+const logChange = (tx: Db, { expenseId, ...change }: ExpenseChange) =>
+  logActivity(tx, { ...change, entityType: "expense", entityId: expenseId });
 
 type CreateParams = {
   groupId: string;

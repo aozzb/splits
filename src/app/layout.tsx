@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Splits",
-  description: "Record shared expenses and settle up in the fewest payments.",
+  description: "Record shared expenses, see who owes what, and settle up.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

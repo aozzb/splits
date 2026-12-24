@@ -4,12 +4,8 @@ import { Avatar } from "@/components/avatar";
 import { Checkbox } from "@/components/checkbox";
 import { SegmentedControl } from "@/components/segmented-control";
 import { formatPaise } from "@/domain/money";
+import { memberName, type Member } from "@/groups/member-name";
 import { tidyAmount, type Evaluation, type FormValues, type SplitType } from "./form";
-
-export type Member = { id: string; name: string | null; email: string };
-
-export const memberName = (member: Member, youId: string) =>
-  member.id === youId ? "You" : (member.name ?? member.email);
 
 const METHODS: { value: SplitType; label: string; hint: string }[] = [
   { value: "equal", label: "Equal", hint: "Split evenly" },
