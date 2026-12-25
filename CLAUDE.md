@@ -1,7 +1,7 @@
 # Splits: instructions for Claude Code
 
 Splits is a Splitwise-style web app: groups record shared expenses, the app tracks
-exact balances in rupees and paise, and suggests the fewest payments to settle up.
+exact balances in rupees and paise, and suggests a short list of payments to settle up.
 It is a full-stack portfolio project.
 
 - **Scope and checkpoints:** `docs/plan.md` (source of truth). Work on one checkpoint at a time.
@@ -114,3 +114,4 @@ Resume bullets use **measured numbers only**.
 - `npm run db:generate` / `npm run db:migrate`: drizzle-kit
 - `npm run test:db`: database tests (wipes `splits_test`; needs Docker)
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`
+- `npm run experiments`: the CP9 measurements (needs Docker; replaces `docs/experiments/`)

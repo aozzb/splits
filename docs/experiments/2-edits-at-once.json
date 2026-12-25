@@ -1,0 +1,216 @@
+{
+  "about": "50 people save a different edit of the same version of one expense at once, 20 rounds. \"conflict\" is the answer that makes the page say someone else edited it.",
+  "measuredAt": "2026-12-25T06:42:05.093Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 7530U with Radeon Graphics",
+    "threads": 6,
+    "memoryGb": 15,
+    "node": "v22.16.0",
+    "database": "Postgres 17 in Docker on the same machine"
+  },
+  "results": {
+    "editsAtOnce": 50,
+    "rounds": [
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      },
+      {
+        "answers": {
+          "conflict": 49,
+          "saved": 1
+        },
+        "versionAfter": 2,
+        "savedTheWinnersAmount": true,
+        "splitsAddUp": true,
+        "editsLogged": 1
+      }
+    ]
+  }
+}

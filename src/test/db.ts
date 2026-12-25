@@ -11,8 +11,11 @@ const connect = (url: string, max: number) =>
  * Empties a test database, applies every migration to it, and returns a connection. Test files
  * run side by side, so each Vitest worker gets its own database: splits_1_test, and so on.
  */
-export async function openTestDb(name: string = process.env.VITEST_POOL_ID ?? "1") {
-  const client = connect(await testDatabase(name), 5);
+export async function openTestDb(
+  name: string = process.env.VITEST_POOL_ID ?? "1",
+  connections = 5,
+) {
+  const client = connect(await testDatabase(name), connections);
   const db = drizzle(client, { schema });
   await db.execute(sql`drop schema if exists drizzle cascade`);
   await db.execute(sql`drop schema public cascade`);

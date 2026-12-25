@@ -172,6 +172,8 @@ export const expenseSplits = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.expenseId, t.userId] }),
+    // Balances add up every split of one group. Without this, Postgres reads every group's.
+    index("expense_splits_group_id_idx").on(t.groupId),
     check("expense_splits_amount_not_negative", sql`${t.amountPaise} >= 0`),
     check("expense_splits_input_not_negative", sql`${t.splitInput} >= 0`),
     foreignKey({

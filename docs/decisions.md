@@ -398,3 +398,36 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
 - **Why:** if the schema changes without a migration, everything looks fine until the live site asks for
   a column that isn't there.
 - **Trade-off:** it can't tell whether the migration was run on Neon.
+
+## CP9 Measure and document
+
+### An index on splits by group
+- **What:** a new index on `expense_splits.group_id`, and the balance query now filters the splits by
+  group as well as the expenses.
+- **Options considered:** leave it; store balances; add only the index.
+- **Why:** the measurements showed Postgres reading every group's splits to find one group's. In a
+  database with 1.1 million splits, a group with 1,000 expenses went from 64 ms to 11 ms. The index alone
+  didn't help: Postgres kept reading everything until the query filtered the splits too.
+- **Trade-off:** a little more space, and slightly more work each time an expense is saved.
+
+### Keep working out balances every time
+- **What:** balances are still not stored, now that the cost is measured.
+- **Options considered:** a balances table updated with each change; a cache.
+- **Why:** 10,000 expenses take 59 ms, and a group of friends will have far fewer. A stored copy could
+  disagree with the expenses.
+- **Trade-off:** the time grows with the number of expenses in the group.
+
+### Experiments call the saving code directly
+- **What:** the first two experiments skip the website and call the same functions the actions use.
+- **Options considered:** send 50 requests through the running site.
+- **Why:** the question is whether the database protections hold. The rate limit would stop one person's
+  requests after 30, so it would hide the answer.
+- **Trade-off:** they don't measure the web layer. Database tests and the browser test cover it instead.
+
+### Experiments don't run on GitHub
+- **What:** `npm run experiments` is run by hand, and its raw output is committed.
+- **Options considered:** run them on every push.
+- **Why:** GitHub's machines are shared, so their times change from run to run. What the experiments
+  prove about safety is already covered by the database tests that do run there.
+- **Trade-off:** the numbers describe the day they were measured. They must be run again after a change to
+  the balance query.

@@ -31,6 +31,17 @@ export default defineConfig({
           maxWorkers: 4,
         },
       },
+      {
+        extends: true,
+        test: {
+          name: "experiments",
+          include: ["experiments/*.exp.ts"],
+          // One at a time: they share a database, and timings need a quiet machine.
+          fileParallelism: false,
+          testTimeout: 120_000,
+          hookTimeout: 60_000,
+        },
+      },
     ],
   },
 });
