@@ -362,3 +362,39 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
 - **Why:** with those, Next starts replying before the page has checked access. "Not a member" pages
   would answer 200 instead of 404.
 - **Trade-off:** the old page stays visible until the new one is ready.
+
+## CP8 Quality gate
+
+### The browser test makes its own session cookie
+- **What:** the test creates two users in its own database and signs the cookie Auth.js would have set.
+- **Options considered:** signing in through Google; a hidden test login in the app; the demo button.
+- **Why:** Google blocks automated sign-ins. A test login would be a way in if it ever reached the live
+  site. Demo visitors can't invite anyone, so they can't complete the main flow. The cookie only works
+  because the test server uses a secret written in the test.
+- **Trade-off:** Google sign-in itself is not covered and stays a manual check.
+
+### A separate database for previews
+- **What:** Vercel's preview sites use their own empty database and their own `AUTH_SECRET`.
+- **Options considered:** share the live database; a new Neon branch for every pull request.
+- **Why:** a preview runs code nobody has approved yet, so it must not touch real data. With a shared
+  secret, a session cookie from a preview would also be accepted by the live site.
+- **Trade-off:** new migrations have to be run on it too. All previews share one database.
+
+### Three jobs side by side
+- **What:** "Code", "Database" and "Browser" each start on a clean machine at the same time.
+- **Options considered:** one long job.
+- **Why:** the result comes sooner, and the name of the red job already says where to look.
+- **Trade-off:** each one installs the packages again.
+
+### Checks report, but don't block
+- **What:** a red check doesn't stop a push to main or a Vercel deploy.
+- **Options considered:** require a pull request with green checks before anything reaches main.
+- **Why:** one person works on this and pushes straight to main.
+- **Trade-off:** broken code can still go live if a red check is ignored.
+
+### Fail when a migration is missing
+- **What:** GitHub generates migrations again. If that creates a file, the check fails.
+- **Options considered:** remember to do it.
+- **Why:** if the schema changes without a migration, everything looks fine until the live site asks for
+  a column that isn't there.
+- **Trade-off:** it can't tell whether the migration was run on Neon.
