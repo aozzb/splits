@@ -8,7 +8,7 @@
 3. Make the window phone-sized, or use your phone.
 4. Tap "Try demo" once to check it, then sign out. Each try gives you a fresh trip.
 
-## The 60-second video
+## The 60-second walkthrough
 
 | Time | Do this | Say this |
 |---|---|---|
@@ -21,11 +21,12 @@
 | 0:48 | Open Activity. Scroll to "Priya Shah edited Seafood dinner" | "Every change is logged, with old and new values. Deleted expenses can be restored." |
 | 0:55 | Stop scrolling | "If two people edit the same expense, nobody's change is silently lost. The code and tests are on GitHub." |
 
-Record at phone size. Practise twice, then do it in one take. Small mistakes are fine.
+Practise it twice before an interview. If they ask a question, stop and answer it. You can pick up at
+any row.
 
 ## Showing it live in an interview
 
-Start with the same steps, then show one of these:
+Start with the walkthrough, then show one of these:
 
 - **Two people editing at once.** Use the demo in two tabs of the same private window. Open the same
   expense in both. Save a change in the first, then in the second. The second says "Someone else edited
@@ -42,7 +43,7 @@ Start with the same steps, then show one of these:
 | "The demo is busy" | 30 demos were started in the last hour. Sign in with Google instead |
 | "Page not loaded" | Press "Try again". Then check `/health` |
 | `/health` says "Not connected" | Check Neon's dashboard. Meanwhile, use the local copy |
-| No internet | Show the GIF in the README, or your video |
+| No internet | Show the GIF in the README. Save a copy on your computer beforehand |
 
 **Local copy, ready as a backup:** start Docker Desktop, then run `docker compose up -d` and
 `npm run dev`, and open http://localhost:3000. "Try demo" works there too. Google sign-in needs internet.

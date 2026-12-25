@@ -566,7 +566,7 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
 
 - **Built:** four experiments that measure what the app claims, run with one command. They found a slow
   query, which is fixed. The project now has a README with screenshots, an architecture document, a demo
-  guide with a video script, 51 interview questions with answers, and resume bullets whose numbers all
+  guide with a 60-second walkthrough, 51 interview questions with answers, and resume bullets whose numbers all
   link to a result.
 - **How it works:** what happens when you run `npm run experiments`:
   1. It makes a separate database, `splits_experiments_test`, so your own data isn't touched.
@@ -597,13 +597,13 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
   - Leaving out the filter and keeping the index was measured: about 95 ms instead of 4 to 6 for that part
     of the query. Both are needed.
   - The README's setup steps were followed on a clean copy with an empty database, and the app started.
-  - Every step of the video script, and the two-tab edit, was done in a real browser. The messages match.
+  - Every step of the walkthrough, and the two-tab edit, was done in a real browser. The messages match.
   - Every local link in the documents works, and all three diagrams draw.
+  - On the live site and GitHub: the owner confirmed that the site works and the README looks right.
 - **Known gaps (deferred):**
-  - Not yet checked on the live site or on GitHub.
   - Times were measured on a laptop with the database beside the app. The live site adds network time.
   - Nothing measures many visitors at once.
-  - The video, and the owner's name and contact links in the README, are still to be added.
+  - There is no demo video. The live demo and the GIF do that job.
 - **Interview questions:**
   1. **You measured 11 ms on your laptop. Can you say the live site takes 11 ms? Why?** No. On the laptop
      the database is on the same machine, and only the balance calculation was timed. The live site adds
