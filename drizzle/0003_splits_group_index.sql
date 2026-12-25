@@ -1,0 +1,1 @@
+CREATE INDEX "expense_splits_group_id_idx" ON "expense_splits" USING btree ("group_id");

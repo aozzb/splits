@@ -1,0 +1,112 @@
+{
+  "about": "Time to work out every balance (one query, then the sums) and the settle-up payments, in a group of 10. \"Quiet\": only these three groups exist. \"Busy\": 100 other groups with 1,000 expenses each as well. 200 runs of each after 30 to warm up, one at a time. No internet delay and no page drawing. \"emptyQuery\" is the least any query can take here.",
+  "measuredAt": "2026-12-25T06:37:28.157Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 7530U with Radeon Graphics",
+    "threads": 6,
+    "memoryGb": 15,
+    "node": "v22.16.0",
+    "database": "Postgres 17 in Docker on the same machine"
+  },
+  "results": {
+    "emptyQuery": {
+      "medianMs": 0.99,
+      "p95Ms": 1.45,
+      "slowestMs": 11.9
+    },
+    "quietSite": {
+      "splitsInDatabase": 111000,
+      "groups": [
+        {
+          "expenses": 100,
+          "balances": {
+            "medianMs": 14.68,
+            "p95Ms": 18.69,
+            "slowestMs": 25.99
+          },
+          "settleUp": {
+            "medianMs": 0.02,
+            "p95Ms": 0.03,
+            "slowestMs": 0.08
+          },
+          "paymentsSuggested": 9
+        },
+        {
+          "expenses": 1000,
+          "balances": {
+            "medianMs": 19.56,
+            "p95Ms": 25.07,
+            "slowestMs": 52.38
+          },
+          "settleUp": {
+            "medianMs": 0.01,
+            "p95Ms": 0.01,
+            "slowestMs": 0.07
+          },
+          "paymentsSuggested": 9
+        },
+        {
+          "expenses": 10000,
+          "balances": {
+            "medianMs": 55.89,
+            "p95Ms": 71.11,
+            "slowestMs": 93.62
+          },
+          "settleUp": {
+            "medianMs": 0.01,
+            "p95Ms": 0.02,
+            "slowestMs": 0.13
+          },
+          "paymentsSuggested": 9
+        }
+      ]
+    },
+    "busySite": {
+      "splitsInDatabase": 1111000,
+      "groups": [
+        {
+          "expenses": 100,
+          "balances": {
+            "medianMs": 24.93,
+            "p95Ms": 31.74,
+            "slowestMs": 183.67
+          },
+          "settleUp": {
+            "medianMs": 0,
+            "p95Ms": 0,
+            "slowestMs": 0
+          },
+          "paymentsSuggested": 9
+        },
+        {
+          "expenses": 1000,
+          "balances": {
+            "medianMs": 63.78,
+            "p95Ms": 77.2,
+            "slowestMs": 102.33
+          },
+          "settleUp": {
+            "medianMs": 0,
+            "p95Ms": 0,
+            "slowestMs": 0.01
+          },
+          "paymentsSuggested": 9
+        },
+        {
+          "expenses": 10000,
+          "balances": {
+            "medianMs": 132.2,
+            "p95Ms": 165.23,
+            "slowestMs": 245.78
+          },
+          "settleUp": {
+            "medianMs": 0,
+            "p95Ms": 0,
+            "slowestMs": 0.26
+          },
+          "paymentsSuggested": 9
+        }
+      ]
+    }
+  }
+}

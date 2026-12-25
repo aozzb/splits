@@ -22,6 +22,13 @@
       "when": 1798175416833,
       "tag": "0002_demo_users",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798180671273,
+      "tag": "0003_splits_group_index",
+      "breakpoints": true
     }
   ]
 }

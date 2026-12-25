@@ -12,7 +12,11 @@ import type { PaymentInput } from "./schemas";
 
 // --- Balances. Worked out from expenses and payments every time, and never stored.
 
-/** One row for each time money counted for or against someone, in any of these groups. */
+/**
+ * One row for each time money counted for or against someone, in any of these groups. The
+ * splits are filtered by group as well as the expenses: the result is the same, but it lets
+ * Postgres use the index on splits instead of reading every group's.
+ */
 const ledger = (groupIds: string[]) => sql`(
   select ${expenses.groupId} as group_id, ${expenses.paidBy} as user_id,
     ${expenses.amountPaise} as paid, 0 as owed, 0 as sent, 0 as received
@@ -21,7 +25,8 @@ const ledger = (groupIds: string[]) => sql`(
   union all
   select ${expenses.groupId}, ${expenseSplits.userId}, 0, ${expenseSplits.amountPaise}, 0, 0
   from ${expenseSplits} join ${expenses} on ${expenses.id} = ${expenseSplits.expenseId}
-  where ${inArray(expenses.groupId, groupIds)} and ${expenses.deletedAt} is null
+  where ${inArray(expenseSplits.groupId, groupIds)}
+    and ${inArray(expenses.groupId, groupIds)} and ${expenses.deletedAt} is null
   union all
   select ${settlements.groupId}, ${settlements.fromUser}, 0, 0, ${settlements.amountPaise}, 0
   from ${settlements}

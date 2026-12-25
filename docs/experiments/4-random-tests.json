@@ -1,0 +1,113 @@
+{
+  "about": "How many random cases fast-check really ran for each property of the money code, counted by fast-check itself.",
+  "measuredAt": "2026-12-25T06:42:06.889Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 7530U with Radeon Graphics",
+    "threads": 6,
+    "memoryGb": 15,
+    "node": "v22.16.0",
+    "database": "Postgres 17 in Docker on the same machine"
+  },
+  "results": {
+    "randomTests": 19,
+    "casesInTotal": 19000,
+    "failures": 0,
+    "tests": [
+      {
+        "test": "rules that hold for any group > paying the suggestions brings every balance to zero",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any group > needs at most n − 1 payments, all positive and from a debtor to a creditor",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any group > suggests the same payments in any order of members",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any group > any mix of expenses and payments leaves balances that add up to zero",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any group > the heap always gives items back in order",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "formatPaise > is read back as the same amount",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > equal > adds up to exactly the total, with no negative or fractional part",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > equal > gives the same result again, and in any order of members",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > exact > adds up to exactly the total, with no negative or fractional part",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > exact > gives the same result again, and in any order of members",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > percent > adds up to exactly the total, with no negative or fractional part",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > percent > gives the same result again, and in any order of members",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > shares > adds up to exactly the total, with no negative or fractional part",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > shares > gives the same result again, and in any order of members",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > equal: each part is within a paisa, and leftovers go to the largest remainders",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > percent: each part is within a paisa, and leftovers go to the largest remainders",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > shares: each part is within a paisa, and leftovers go to the largest remainders",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > percent: someone with nothing assigned pays nothing",
+        "cases": 1000,
+        "failed": false
+      },
+      {
+        "test": "rules that hold for any split > shares: someone with nothing assigned pays nothing",
+        "cases": 1000,
+        "failed": false
+      }
+    ]
+  }
+}

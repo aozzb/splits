@@ -561,3 +561,58 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
      app has no test login. The test makes a session cookie itself, signed with a secret that only the
      test server uses. The live site has a different secret, so it would reject that cookie. If the live
      secret ever leaked, anyone could do the same there, which is why it stays out of git.
+
+## CHECKPOINT 9: Measure and document
+
+- **Built:** four experiments that measure what the app claims, run with one command. They found a slow
+  query, which is fixed. The project now has a README with screenshots, an architecture document, a demo
+  guide with a video script, 51 interview questions with answers, and resume bullets whose numbers all
+  link to a result.
+- **How it works:** what happens when you run `npm run experiments`:
+  1. It makes a separate database, `splits_experiments_test`, so your own data isn't touched.
+  2. It sends 50 identical requests at once, 20 times, and counts what was saved.
+  3. It sends 50 different edits of the same version at once, 20 times, and checks what is left.
+  4. It fills the database with up to 1.1 million splits and times the balances 200 times for each size.
+  5. It runs the random tests of the money code and counts every case.
+  6. It writes the raw output to `docs/experiments/`. `docs/EXPERIMENTS.md` explains it.
+- **Read the code in this order:**
+  1. `docs/EXPERIMENTS.md`: the questions and the answers.
+  2. `experiments/concurrency.exp.ts`: many requests at the same moment.
+  3. `experiments/speed.exp.ts`: how the data is made and timed.
+  4. `src/settlements/data.ts`: `ledger`, the query that was fixed.
+  5. `drizzle/0003_splits_group_index.sql`: the new index.
+- **Files:** created `README.md`, `experiments/`, `docs/architecture.md`, `docs/EXPERIMENTS.md`,
+  `docs/interview-questions.md`, `docs/demo.md`, `docs/resume-bullets.md`, `docs/experiments/`,
+  `docs/images/` and migration `0003`. Changed `src/settlements/data.ts`, `src/db/schema.ts`,
+  `src/test/db.ts`, `vitest.config.mts`, `package.json` and `CLAUDE.md`.
+- **Problems encountered:**
+  - Balances got slower as other groups added expenses, because Postgres read every group's splits. Fixed
+    with an index and a filter: 64 ms became 11 ms for 1,000 expenses on a busy site.
+  - `CLAUDE.md` said the app suggests "the fewest payments". That isn't always true, so it now says "a
+    short list of payments".
+- **Verified:**
+  - `lint`, `typecheck`, formatting, `build`, 236 unit tests, 149 database tests and the browser test pass
+    after the fix. The browser checks from checkpoints 4 to 7 pass too.
+  - The experiments were run twice after the fix, with close results.
+  - Leaving out the filter and keeping the index was measured: about 95 ms instead of 4 to 6 for that part
+    of the query. Both are needed.
+  - The README's setup steps were followed on a clean copy with an empty database, and the app started.
+  - Every step of the video script, and the two-tab edit, was done in a real browser. The messages match.
+  - Every local link in the documents works, and all three diagrams draw.
+- **Known gaps (deferred):**
+  - Not yet checked on the live site or on GitHub.
+  - Times were measured on a laptop with the database beside the app. The live site adds network time.
+  - Nothing measures many visitors at once.
+  - The video, and the owner's name and contact links in the README, are still to be added.
+- **Interview questions:**
+  1. **You measured 11 ms on your laptop. Can you say the live site takes 11 ms? Why?** No. On the laptop
+     the database is on the same machine, and only the balance calculation was timed. The live site adds
+     network time and drawing the page, and runs on different machines. What does carry over is the
+     comparison: the same test went from 64 ms to 11 ms.
+  2. **Balances were slow because of other groups' data. What was the database doing, and what does the
+     index change?** It read every group's splits to find one group's, so it slowed down as the whole site
+     grew. The index lets it go straight to that group's splits. The query also had to filter the splits
+     by group, or Postgres didn't use the index.
+  3. **19,000 random cases passed. Does that prove the money code has no bugs?** No. It is strong evidence,
+     not proof. The tests only check the 19 rules we wrote, with the values that were tried. A rule we
+     didn't think of could still be broken.

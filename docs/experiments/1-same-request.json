@@ -1,0 +1,162 @@
+{
+  "about": "50 identical \"add expense\" requests at once with one idempotency key, 20 rounds. Then one round with a different key each, for comparison.",
+  "measuredAt": "2026-12-25T06:41:55.690Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 7530U with Radeon Graphics",
+    "threads": 6,
+    "memoryGb": 15,
+    "node": "v22.16.0",
+    "database": "Postgres 17 in Docker on the same machine"
+  },
+  "results": {
+    "requestsAtOnce": 50,
+    "rounds": [
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      },
+      {
+        "answers": {
+          "created": 1,
+          "existing": 49
+        },
+        "expensesSaved": 1
+      }
+    ],
+    "withDifferentKeys": {
+      "answers": {
+        "created": 50
+      },
+      "expensesSaved": 50
+    }
+  }
+}
