@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The checks only read the code. They can't change the repository.
+permissions:
+  contents: read
+
+# A newer push to the same branch replaces a run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Throwaway values for databases that exist only during the run. No real secrets are used.
+env:
+  DATABASE_URL: postgres://splits:splits@localhost:5432/splits_test
+  TEST_DATABASE_URL: postgres://splits:splits@localhost:5432/splits_test
+  AUTH_SECRET: only-for-ci-not-a-real-secret-0123456789
+  AUTH_GOOGLE_ID: not-used
+  AUTH_GOOGLE_SECRET: not-used
+
+jobs:
+  code:
+    name: Code
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Every schema change has a migration
+        run: |
+          npm run db:generate -- --name missing
+          test -z "$(git status --porcelain drizzle)" || {
+            echo "::error::src/db/schema.ts changed without a migration. Run npm run db:generate."
+            exit 1
+          }
+
+  database:
+    name: Database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services: &postgres
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: splits
+          POSTGRES_PASSWORD: splits
+          POSTGRES_DB: splits_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U splits -d splits_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:db
+
+  browser:
+    name: Browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services: *postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e
+      - name: Keep the recording of a failed test
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-recording
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
