@@ -428,13 +428,23 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
   - In a real browser: before and after values, a double tap on Undo, an out-of-date Undo, the limit
     message, an archived group and older activity. The CP4 and CP5 browser checks passed again.
   - Screens checked at 390px and 1280px wide. There is no reference image for this one.
+  - Live: the owner checked the deployed app and confirmed that it works.
 - **Known gaps (deferred):**
   - Deleted payments can't be restored. They can be recorded again.
   - Invite links created before CP6 are not in the log.
   - The limit counts changes only, not page views or sign-in attempts.
 - **Interview questions:**
-  1. Someone finds the address of our "delete expense" action and calls it directly, without using
-     our pages. What stops them, and how do we know that every action is protected?
-  2. Why is the rate limit counted in the database instead of in the app's memory?
-  3. We never really delete an expense. How does that make "Undo" simple, and why are the balances
-     correct straight after?
+  1. **Someone calls our "delete expense" action directly, without using our pages. What stops them,
+     and how do we know every action is protected?** The action checks access itself, on the server.
+     `requireMember` sends signed-out people to sign in and gives everyone outside the group a 404,
+     before anything changes. We know every action is protected because a test calls each one as an
+     outsider and checks that the database didn't change. If someone adds an action without a test,
+     the tests fail.
+  2. **Why is the rate limit counted in the database instead of in the app's memory?** Vercel can run
+     several copies of the app, and they don't share memory. Each copy would keep its own count, so
+     someone could go over the limit, and a restart would reset it. All copies share one database, so
+     there is one count.
+  3. **We never really delete an expense. How does that make "Undo" simple, and why are the balances
+     correct straight after?** Deleting only fills in `deleted_at`, so the expense and its splits are
+     still there. Undo clears it. Balances are never stored: they are worked out from the expenses that
+     aren't deleted, so the restored one counts again on the next page load.
