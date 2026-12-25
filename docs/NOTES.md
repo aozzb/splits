@@ -542,12 +542,22 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
     migration.
   - The browser test passed 8 times out of 8 in a row.
   - It failed, as it should, with payments left out of the balances and with joining broken.
+  - On GitHub: the owner confirmed that all checks are green.
 - **Known gaps (deferred):**
   - Google sign-in is not covered by any automatic test.
   - A red check doesn't stop a deploy.
   - The browser test uses one browser, Chromium. Safari is not covered.
 - **Interview questions:**
-  1. We already have 236 unit tests and 149 database tests. What can the browser test catch that they
-     can't, and why do we have only one?
-  2. Why must a preview site not use the live database?
-  3. The test signs in without a password or Google. Why isn't that a security hole in the app?
+  1. **We already have 236 unit tests and 149 database tests. What can the browser test catch that they
+     can't, and why do we have only one?** It uses the app like a person would, so it catches parts that
+     work alone but not together: a button that calls nothing, a wrong link, or a page that doesn't show
+     the new balance. We have only one because browser tests are slower and break more easily. The many
+     small cases belong in the faster tests.
+  2. **Why must a preview site not use the live database?** A preview runs code nobody has approved yet.
+     A bug in it could change or delete real people's data. With its own database, the worst it can do is
+     damage test data. It also has its own `AUTH_SECRET`, so a preview's session cookie doesn't work on
+     the live site.
+  3. **The test signs in without a password or Google. Why isn't that a security hole in the app?** The
+     app has no test login. The test makes a session cookie itself, signed with a secret that only the
+     test server uses. The live site has a different secret, so it would reject that cookie. If the live
+     secret ever leaked, anyone could do the same there, which is why it stays out of git.
