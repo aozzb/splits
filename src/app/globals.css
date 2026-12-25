@@ -46,6 +46,23 @@
   --container-app: 480px;
 }
 
+/* The theme button sets data-theme. Components only use the names, so nothing else changes. */
+:root[data-theme="dark"] {
+  --color-bg: #121212;
+  --color-ink: #f2f0eb;
+  --color-ink-muted: #a8a59e;
+  --color-ink-faint: #75726c;
+  --color-ink-disabled: #98958e;
+  --color-line: #2e2d2a;
+  --color-line-subtle: #232220;
+  --color-line-strong: #45433f;
+  --color-line-dashed: #4d4b46;
+  --color-surface-muted: #2b2a27;
+  --color-surface-hover: #1c1b19;
+  --color-positive: #7fc4a0;
+  --color-negative: #e88a70;
+}
+
 @theme inline {
   --font-serif: var(--font-instrument-serif), var(--font-source-serif), serif;
   --font-sans: var(--font-instrument-sans), sans-serif;
@@ -78,7 +95,44 @@
   }
 }
 
+/* The sun turns into the moon while the page fades. The icon shows what a press changes to. */
+.theme-icon {
+  grid-area: 1 / 1;
+  transition:
+    transform 400ms ease,
+    opacity 400ms ease;
+}
+[data-theme="light"] .theme-icon-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+[data-theme="dark"] .theme-icon-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 400ms;
+}
+/* Without this, the page ignores presses until the fade ends. */
+::view-transition {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-icon {
+    transition: none;
+  }
+}
+
 @layer base {
+  :root {
+    /* Lets the browser draw its own parts, such as the date picker, to match. */
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
   body {
     background: var(--color-bg);
     color: var(--color-ink);

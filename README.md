@@ -13,6 +13,7 @@ get your own sample trip.
 - Expenses split equally, by exact amounts, by percentages or by shares
 - Balances, and a short list of payments that clears them
 - An activity log with old and new values, and undo for deleted expenses
+- Light and dark mode
 
 <p>
   <img src="docs/images/balances.png" alt="Balances and suggested payments" width="250">
@@ -124,4 +125,4 @@ GitHub Actions runs everything except the experiments on each push to main and e
 
 ## Next
 
-Dark mode, CSV export, reading an expense from a photo of a receipt, and adding expenses offline.
+CSV export, reading an expense from a photo of a receipt, and adding expenses offline.

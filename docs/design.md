@@ -21,24 +21,28 @@ Reference screens: `docs/design/groups.png`, `docs/design/group.png`,
 Define these as CSS variables and expose them as Tailwind colours. Components use token
 names only, never raw hex.
 
-| Token | Hex | Use |
-|---|---|---|
-| `bg` | `#FFFFFF` | Page background |
-| `ink` | `#121212` | Main text, primary buttons, active states, focus rings |
-| `ink-muted` | `#5E5E5E` | Secondary text, labels, captions (passes 4.5:1 on white) |
-| `ink-faint` | `#8A8A8A` | Excluded or disabled items only (never for body text) |
-| `ink-disabled` | `#6B6B6B` | Text on a disabled primary button only |
-| `line` | `#E4E2DC` | Section borders, header and list dividers |
-| `line-subtle` | `#EEECE7` | Dividers between rows inside a section |
-| `line-strong` | `#D6D3CC` | Input borders, secondary button borders |
-| `line-dashed` | `#CFCBC3` | Dashed receipt rules (totals, summary splits) |
-| `surface-muted` | `#E9E6E0` | Avatar backgrounds, disabled primary button |
-| `surface-hover` | `#F4F2EE` | Row hover background |
-| `positive` | `#2E6A4E` | "You're owed" / "gets back" amounts only |
-| `negative` | `#A8432B` | "You owe" / "owes" amounts and validation errors only |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `bg` | `#FFFFFF` | `#121212` | Page background |
+| `ink` | `#121212` | `#F2F0EB` | Main text, primary buttons, active states, focus rings |
+| `ink-muted` | `#5E5E5E` | `#A8A59E` | Secondary text, labels, captions (passes 4.5:1 in both) |
+| `ink-faint` | `#8A8A8A` | `#75726C` | Excluded or disabled items only (never for body text) |
+| `ink-disabled` | `#6B6B6B` | `#98958E` | Text on a disabled primary button only |
+| `line` | `#E4E2DC` | `#2E2D2A` | Section borders, header and list dividers |
+| `line-subtle` | `#EEECE7` | `#232220` | Dividers between rows inside a section |
+| `line-strong` | `#D6D3CC` | `#45433F` | Input borders, secondary button borders |
+| `line-dashed` | `#CFCBC3` | `#4D4B46` | Dashed receipt rules (totals, summary splits) |
+| `surface-muted` | `#E9E6E0` | `#2B2A27` | Avatar backgrounds, disabled primary button |
+| `surface-hover` | `#F4F2EE` | `#1C1B19` | Row hover background |
+| `positive` | `#2E6A4E` | `#7FC4A0` | "You're owed" / "gets back" amounts only |
+| `negative` | `#A8432B` | `#E88A70` | "You owe" / "owes" amounts and validation errors only |
 
 Rules: no gradients, no brand accent colour, no tinted backgrounds. Green and red never
 appear on anything except amounts and the split-form status line.
+
+Dark mode is chosen with the theme button and starts off. Only the token values change: the same rules,
+type and layout apply, and main buttons become light with dark text. A component never checks which mode
+it is in. A new token needs both values.
 
 ## Typography
 
@@ -126,8 +130,12 @@ loads. It waits 150ms, so quick pages show nothing. Still, not growing, with red
 **Demo notice.** One 13px `ink-muted` line under the top bar, with a bottom `line` border. Shown on
 the home page and every group tab, to demo visitors only.
 
+**Theme button.** A 44px icon button at the right of the top bar, before the account button or action.
+Shows a moon in light mode and a sun in dark mode, in `ink`. On a press, the icon turns and the page
+fades, both over 400ms. With reduced motion, it changes at once. Not on screens with a close button.
+
 **Icons.** Simple inline stroke SVGs, 16px, 1.6px stroke, `currentColor`. Only where they
-add meaning (back, close, add). No icon libraries with filled styles, no icons in circles.
+add meaning (back, close, add, theme). No icon libraries with filled styles, no icons in circles.
 
 ## Money display
 

@@ -438,3 +438,35 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
 - **Why:** anyone can try the real app in one tap, and the GIF shows the main steps. A rough video would
   make the project look worse, not better.
 - **Trade-off:** nobody hears the reasoning explained. The demo guide keeps it for interviews.
+
+## Dark mode (after CP9)
+
+### A button in the app, starting in light mode
+- **What:** a sun and moon button in the header switches between light and dark. Everyone starts in light
+  mode, whatever their device is set to.
+- **Options considered:** follow the device's setting (built first, then replaced); follow the device until
+  someone presses the button.
+- **Why:** the owner wants people to choose for themselves. One rule is also easier to understand than two.
+- **Trade-off:** someone whose device is dark has to press the button once in each browser.
+
+### Remember the choice in a cookie
+- **What:** the button saves `theme` in a cookie, and the root layout reads it.
+- **Options considered:** `localStorage`; a column on the user.
+- **Why:** the server sees a cookie before it sends the page, so the page arrives dark. With
+  `localStorage`, it would arrive white and then change, unless an extra script ran first. A column
+  wouldn't work before signing in.
+- **Trade-off:** the choice doesn't follow you to another device. Safari can forget it after 7 days of
+  not using the site.
+
+### Let the browser fade the page
+- **What:** the View Transitions feature fades the whole page over 0.4 seconds, while the icon turns.
+- **Options considered:** a colour transition on every element; an animation library.
+- **Why:** everything fades together, with a few lines and no new package.
+- **Trade-off:** older browsers change at once, without the fade.
+
+### Change the colour values, not the components
+- **What:** each named colour has a second value for dark mode, in `globals.css`.
+- **Options considered:** a separate dark style on each component.
+- **Why:** components only use names such as `ink`, so changing the 13 values changes every screen. A new
+  screen gets dark mode without extra work.
+- **Trade-off:** a component can't easily have its own special dark colour. None needs one.
