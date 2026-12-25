@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireMember } from "@/auth/member";
+import { ActionForm } from "@/components/action-form";
 import { BackBar } from "@/components/back-bar";
 import { CopyLink } from "@/components/copy-link";
 import { SubmitButton } from "@/components/submit-button";
@@ -40,8 +41,11 @@ export default async function InvitePeoplePage({ params }: PageProps<"/groups/[g
             <CopyLink key={invite.token} url={`${await siteOrigin()}/invite/${invite.token}`} />
           </div>
         )}
-        <form action={replaceInviteAction} className="px-5 pt-5 pb-7">
-          <input type="hidden" name="groupId" value={group.id} />
+        <ActionForm
+          action={replaceInviteAction}
+          fields={{ groupId: group.id }}
+          className="px-5 pt-5 pb-7"
+        >
           {invite ? (
             <>
               <p className="mb-4 text-small text-ink-muted">
@@ -52,7 +56,7 @@ export default async function InvitePeoplePage({ params }: PageProps<"/groups/[g
           ) : (
             <SubmitButton variant="primary">Create link</SubmitButton>
           )}
-        </form>
+        </ActionForm>
       </main>
     </>
   );

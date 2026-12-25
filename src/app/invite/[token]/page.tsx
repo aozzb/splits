@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/auth/session";
+import { ActionForm } from "@/components/action-form";
 import { ButtonLink } from "@/components/button";
 import { SubmitButton } from "@/components/submit-button";
 import { TopBar } from "@/components/top-bar";
@@ -36,10 +37,9 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
           </p>
         </div>
         {group ? (
-          <form action={joinGroupAction} className="px-5 pt-4 pb-7">
-            <input type="hidden" name="token" value={token} />
+          <ActionForm action={joinGroupAction} fields={{ token }} className="px-5 pt-4 pb-7">
             <SubmitButton variant="primary">Join group</SubmitButton>
-          </form>
+          </ActionForm>
         ) : (
           <div className="px-5 pt-4 pb-7">
             <ButtonLink variant="secondary" href="/">

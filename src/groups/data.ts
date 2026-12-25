@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm";
-import { activityLog, groupMembers, groups, invites, users } from "@/db/schema";
+import { groupMembers, groups, invites, users } from "@/db/schema";
 import type { Db } from "@/db/types";
+import { logActivity } from "./activity";
 
 // Nothing here checks who is asking. Callers must go through requireMember first; the only
 // exceptions are creating a group and using an invite, where the person is not a member yet.
@@ -81,7 +82,7 @@ export function createGroup(db: Db, { name, actorId }: { name: string; actorId: 
     const [group] = await tx.insert(groups).values({ name, createdBy: actorId }).returning();
     const groupId = group!.id;
     await tx.insert(groupMembers).values({ groupId, userId: actorId });
-    await tx.insert(activityLog).values({
+    await logActivity(tx, {
       groupId,
       actorId,
       action: "group.created",
@@ -100,8 +101,8 @@ export function renameGroup(
   return db.transaction(async (tx) => {
     const group = await lockGroup(tx, groupId);
     if (group.name === name) return;
-    await tx.update(groups).set({ name, updatedAt: now }).where(eq(groups.id, groupId));
-    await tx.insert(activityLog).values({
+    await tx.update(groups).set({ name }).where(eq(groups.id, groupId));
+    await logActivity(tx, {
       groupId,
       actorId,
       action: "group.renamed",
@@ -122,9 +123,9 @@ export function setGroupArchived(
     if ((group.archivedAt !== null) === archived) return;
     await tx
       .update(groups)
-      .set({ archivedAt: archived ? now : null, updatedAt: now })
+      .set({ archivedAt: archived ? now : null })
       .where(eq(groups.id, groupId));
-    await tx.insert(activityLog).values({
+    await logActivity(tx, {
       groupId,
       actorId,
       action: archived ? "group.archived" : "group.restored",
@@ -145,11 +146,23 @@ export function replaceInvite(db: Db, { groupId, actorId }: { groupId: string; a
       .update(invites)
       .set({ expiresAt: now })
       .where(and(eq(invites.groupId, groupId), gt(invites.expiresAt, now)));
-    await tx.insert(invites).values({
+    const [invite] = await tx
+      .insert(invites)
+      .values({
+        groupId,
+        createdBy: actorId,
+        token: randomBytes(32).toString("base64url"),
+        expiresAt: sql`now() + interval '7 days'`,
+      })
+      .returning({ id: invites.id, expiresAt: invites.expiresAt });
+    // The token is left out: anyone holding it can join, so the log must not contain it.
+    await logActivity(tx, {
       groupId,
-      createdBy: actorId,
-      token: randomBytes(32).toString("base64url"),
-      expiresAt: sql`now() + interval '7 days'`,
+      actorId,
+      action: "invite.created",
+      entityType: "invite",
+      entityId: invite!.id,
+      after: { expiresAt: invite!.expiresAt },
     });
   });
 }
@@ -174,8 +187,7 @@ export function joinWithInvite(db: Db, { token, userId }: { token: string; userI
       .onConflictDoNothing()
       .returning();
     if (joined.length > 0) {
-      await tx.update(groups).set({ updatedAt: now }).where(eq(groups.id, groupId));
-      await tx.insert(activityLog).values({
+      await logActivity(tx, {
         groupId,
         actorId: userId,
         action: "member.joined",

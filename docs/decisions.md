@@ -278,3 +278,43 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
 - **Why:** files can run side by side. Rolling back would not work for tests that save at the same
   moment from several connections.
 - **Trade-off:** a few extra databases in the local container.
+
+## CP6 Audit trail and hardening
+
+### Keep the rate limit in Postgres
+- **What:** one row per person counts their changes: 30 a minute, across all groups. One SQL
+  statement both adds to the count and reads it.
+- **Options considered:** counting in memory; Redis (such as Upstash); counting activity rows.
+- **Why:** Vercel can run several copies of the app, and they don't share memory. Redis is one more
+  service for a small job. Activity rows would miss refused requests.
+- **Trade-off:** one more query per change. The count restarts each minute, so someone could send 30
+  at the end of one minute and 30 at the start of the next.
+
+### Any member can undo a deletion
+- **What:** "Undo" shows on the latest deletion while the expense is still deleted. It uses the
+  version number, like an edit, and is logged as its own change.
+- **Options considered:** only the person who deleted it; a time limit.
+- **Why:** any member can already delete, so any member can put it back. Nothing is erased, so there
+  is no reason for a time limit.
+- **Trade-off:** two members who disagree can delete and restore in turn. The log shows who did.
+
+### Tests that fail when an action is forgotten
+- **What:** the access tests compare their list with the actions that exist in the code.
+- **Options considered:** a written checklist; testing only the important actions.
+- **Why:** the likely mistake is adding an action later and forgetting its check. A checklist doesn't
+  notice that.
+- **Trade-off:** every new action needs a test entry, even a trivial one.
+
+### Store facts in the log, write the sentence later
+- **What:** the log stores ids, paise and before/after values. The words are made when the page loads.
+- **Options considered:** storing finished sentences.
+- **Why:** names stay current, "You" is right for each reader, and wording can change without
+  touching old rows.
+- **Trade-off:** the code must keep understanding old rows. One it can't read shows "made a change".
+
+### Log the time of the change, not of the transaction
+- **What:** activity rows use `clock_timestamp()` instead of the default `now()`.
+- **Options considered:** `now()`; a counter for each group.
+- **Why:** `now()` is when a transaction started. One that waited for the group lock would look older
+  than the change it waited for.
+- **Trade-off:** none that matters here.

@@ -2,6 +2,7 @@
 
 import { notFound } from "next/navigation";
 import { requireMember } from "@/auth/member";
+import { limitChanges } from "@/auth/rate-limit";
 import { db } from "@/db/client";
 import { formatPaise } from "@/domain/money";
 import { idempotencyKeySchema } from "@/expenses/schemas";
@@ -21,6 +22,8 @@ export async function recordPaymentAction(
   input: unknown,
 ): Promise<{ error: string }> {
   const { user, group } = await requireMember(groupId);
+  const tooFast = await limitChanges(db, user.id);
+  if (tooFast) return tooFast;
   const key = idempotencyKeySchema.safeParse(idempotencyKey);
   const parsed = paymentInputSchema.safeParse(input);
   if (!key.success || !parsed.success) return { error: BAD_REQUEST };
@@ -58,6 +61,8 @@ export async function deletePaymentAction(
   paymentId: unknown,
 ): Promise<{ error: string }> {
   const { user, group } = await requireMember(groupId);
+  const tooFast = await limitChanges(db, user.id);
+  if (tooFast) return tooFast;
   const id = paymentIdSchema.safeParse(paymentId);
   if (!id.success) notFound();
 

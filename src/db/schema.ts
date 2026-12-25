@@ -234,3 +234,14 @@ export const activityLog = pgTable(
   },
   (t) => [index("activity_log_group_idx").on(t.groupId, t.createdAt.desc().nullsFirst())],
 );
+
+// --- Rate limit
+
+/** One row per person: how many changes they have sent since `windowStartedAt`. */
+export const writeLimits = pgTable("write_limits", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  windowStartedAt: timestamp("window_started_at", { withTimezone: true }).notNull().defaultNow(),
+  count: integer("count").notNull().default(1),
+});

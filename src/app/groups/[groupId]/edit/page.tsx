@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireMember } from "@/auth/member";
+import { ActionForm } from "@/components/action-form";
 import { BackBar } from "@/components/back-bar";
 import { SingleFieldForm } from "@/components/single-field-form";
 import { SubmitButton } from "@/components/submit-button";
@@ -26,11 +27,11 @@ export default async function EditGroupPage({ params }: PageProps<"/groups/[grou
           maxLength={GROUP_NAME_MAX}
           submitLabel="Save name"
         />
-        <form
+        <ActionForm
           action={group.archivedAt ? restoreGroupAction : archiveGroupAction}
+          fields={{ groupId: group.id }}
           className="border-t border-line px-5 pt-5 pb-7"
         >
-          <input type="hidden" name="groupId" value={group.id} />
           <p className="mb-4 text-small text-ink-muted">
             {group.archivedAt
               ? "Restoring puts the group back in your list for everyone."
@@ -39,7 +40,7 @@ export default async function EditGroupPage({ params }: PageProps<"/groups/[grou
           <SubmitButton variant="secondary">
             {group.archivedAt ? "Restore group" : "Archive group"}
           </SubmitButton>
-        </form>
+        </ActionForm>
       </main>
     </>
   );
