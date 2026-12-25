@@ -15,6 +15,13 @@
       "when": 1798173597920,
       "tag": "0001_write_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798175416833,
+      "tag": "0002_demo_users",
+      "breakpoints": true
     }
   ]
 }

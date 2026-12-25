@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { CloseIcon } from "./icons";
+import { Link } from "./link";
 
 type CloseBarProps = { href: string; title: string; context: string };
 

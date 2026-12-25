@@ -25,14 +25,25 @@ const paise = (name: string) => bigint(name, { mode: "number" });
 
 // --- Auth.js. The adapter needs these exact property names, including the snake_case ones.
 
-export const users = pgTable("users", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  name: text("name"),
-  email: text("email").notNull().unique(),
-  emailVerified: timestamp("email_verified", { withTimezone: true, mode: "date" }),
-  image: text("image"),
-  createdAt: createdAt(),
-});
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name"),
+    email: text("email").notNull().unique(),
+    emailVerified: timestamp("email_verified", { withTimezone: true, mode: "date" }),
+    image: text("image"),
+    createdAt: createdAt(),
+    /** Set only for demo visitors and their made-up friends, who are deleted after this. */
+    demoExpiresAt: timestamp("demo_expires_at", { withTimezone: true }),
+  },
+  // Finds demos by age without reading every real user.
+  (t) => [
+    index("users_demo_expires_at_idx")
+      .on(t.demoExpiresAt)
+      .where(sql`${t.demoExpiresAt} is not null`),
+  ],
+);
 
 export const accounts = pgTable(
   "accounts",

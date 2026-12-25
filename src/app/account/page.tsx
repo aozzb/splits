@@ -24,11 +24,19 @@ export default async function AccountPage() {
             <dt className="text-row font-medium">Name</dt>
             <dd className="min-w-0 text-right break-words">{user.name ?? "Not set"}</dd>
           </div>
-          <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
-            <dt className="text-row font-medium">Email</dt>
-            <dd className="min-w-0 text-right break-words">{user.email}</dd>
-          </div>
+          {!user.isDemo && (
+            <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
+              <dt className="text-row font-medium">Email</dt>
+              <dd className="min-w-0 text-right break-words">{user.email}</dd>
+            </div>
+          )}
         </dl>
+        {user.isDemo && (
+          <p className="border-b border-line px-5 py-4 text-ink-muted">
+            This is a demo account. Signing out leaves the demo for good. To keep your own groups,
+            sign in with Google.
+          </p>
+        )}
         <form action={signOutAction} className="px-5 pt-4 pb-7">
           <SubmitButton variant="secondary">Sign out</SubmitButton>
         </form>

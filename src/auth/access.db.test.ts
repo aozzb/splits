@@ -260,6 +260,19 @@ it("treats a deleted user's session as signed out", async () => {
   );
 });
 
+it("treats a demo visitor whose time is over as signed out", async () => {
+  const demo = async (demoExpiresAt: Date) => {
+    const values = { email: `${randomUUID()}@demo.invalid`, demoExpiresAt };
+    return (await db.insert(schema.users).values(values).returning())[0]!.id;
+  };
+  isFresh = false;
+  const create = signedInActions.createGroupAction!;
+  state.userId = await demo(new Date(Date.now() + 60_000));
+  expect(await outcome(create)).toMatch(/^redirect \/groups\//);
+  state.userId = await demo(new Date(Date.now() - 60_000));
+  expect(await outcome(create)).toBe("redirect /signin");
+});
+
 it.each(Object.entries({ ...memberActions, ...signedInActions }))(
   "%s stops at the rate limit",
   async (_, call) => {
@@ -316,7 +329,7 @@ describe("the lists above are complete", () => {
   );
 
   it("covers every action", async () => {
-    // Signing in and out are the only actions written inside a page. Neither touches a group.
+    // Signing in (or starting a demo) and out are the only actions written inside a page. Neither touches a group.
     expect(usesServer.toSorted()).toEqual([
       "src/app/account/page.tsx",
       "src/app/signin/page.tsx",

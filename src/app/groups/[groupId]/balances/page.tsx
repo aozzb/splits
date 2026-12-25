@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireMember } from "@/auth/member";
 import { Avatar } from "@/components/avatar";
 import { BalanceAmount } from "@/components/balance-amount";
 import { ButtonLink } from "@/components/button";
 import { PlusIcon } from "@/components/icons";
+import { Link } from "@/components/link";
 import { db } from "@/db/client";
 import { formatPaise } from "@/domain/money";
 import { simplifyDebts } from "@/domain/simplify";
@@ -62,7 +62,7 @@ export default async function BalancesPage({
         group={group}
         members={members}
         expenseCount={expenseCount}
-        youId={user.id}
+        you={user}
         tab="balances"
       />
       <main className="flex flex-1 flex-col">

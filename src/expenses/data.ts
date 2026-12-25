@@ -79,7 +79,7 @@ type Snapshot = Omit<ExpenseInput, "split"> & {
 };
 
 /** The part of an expense people can change, in a fixed order so two can be compared. */
-const snapshot = (e: Snapshot): Snapshot => ({
+export const snapshot = (e: Snapshot): Snapshot => ({
   description: e.description,
   amountPaise: e.amountPaise,
   paidBy: e.paidBy,

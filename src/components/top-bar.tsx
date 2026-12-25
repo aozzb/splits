@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { initials } from "@/lib/initials";
+import { Link } from "./link";
 
 type TopBarProps = { user?: { name: string | null; email: string } };
 

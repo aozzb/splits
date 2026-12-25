@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { BackIcon } from "./icons";
+import { Link } from "./link";
 
 type LinkTo = { href: string; label: string };
 

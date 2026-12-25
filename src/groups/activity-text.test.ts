@@ -27,7 +27,7 @@ it.each([
   ["expense.created", null, dinner, "You added Dinner", "₹2,400.00, paid by you"],
   ["expense.deleted", dinner, null, "You deleted Dinner", "₹2,400.00, paid by you"],
   ["expense.restored", null, dinner, "You restored Dinner", "₹2,400.00, paid by you"],
-  ["payment.recorded", null, payment, "You recorded that Bela paid you", "₹500.00"],
+  ["payment.recorded", null, payment, "You recorded a payment from Bela", "₹500.00"],
   ["payment.deleted", payment, null, "You deleted the payment from Bela to you", "₹500.00"],
 ])("%s", (action, before, after, text, detail) => {
   expect(describe(action, before, after)).toEqual({
@@ -36,6 +36,12 @@ it.each([
     changes: [],
     shareChanges: [],
   });
+});
+
+it("words a payment by who recorded it", () => {
+  const text = (actorId: string) => describe("payment.recorded", null, payment, actorId).text;
+  expect(text("b")).toBe("Bela recorded a payment to you");
+  expect(text("c")).toBe("Chirag recorded that Bela paid you");
 });
 
 it("names someone else", () => {

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireMember } from "@/auth/member";
 import { ActionForm } from "@/components/action-form";
 import { BackBar } from "@/components/back-bar";
+import { ButtonLink } from "@/components/button";
 import { CopyLink } from "@/components/copy-link";
 import { SubmitButton } from "@/components/submit-button";
 import { db } from "@/db/client";
@@ -22,8 +23,9 @@ async function siteOrigin() {
 
 export default async function InvitePeoplePage({ params }: PageProps<"/groups/[groupId]/invite">) {
   const { groupId } = await params;
-  const { group } = await requireMember(groupId);
+  const { user, group } = await requireMember(groupId);
   if (group.archivedAt) redirect(`/groups/${group.id}`);
+  if (user.isDemo) return <NoInvitesInDemo groupId={group.id} />;
   const invite = await findActiveInvite(db, group.id);
 
   return (
@@ -57,6 +59,28 @@ export default async function InvitePeoplePage({ params }: PageProps<"/groups/[g
             <SubmitButton variant="primary">Create link</SubmitButton>
           )}
         </ActionForm>
+      </main>
+    </>
+  );
+}
+
+function NoInvitesInDemo({ groupId }: { groupId: string }) {
+  return (
+    <>
+      <BackBar back={{ href: `/groups/${groupId}`, label: "Group" }} />
+      <main>
+        <div className="border-b border-line px-5 py-7">
+          <h1 className="font-serif text-title">Invite people</h1>
+          <p className="text-ink-muted">
+            In a real group, you get a link here to send to your friends. Inviting is off in the
+            demo, so nobody else can see it.
+          </p>
+        </div>
+        <div className="px-5 pt-4 pb-7">
+          <ButtonLink variant="secondary" href={`/groups/${groupId}`}>
+            Go back to the group
+          </ButtonLink>
+        </div>
       </main>
     </>
   );

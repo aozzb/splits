@@ -90,8 +90,9 @@ Use at most two weights per screen besides 400. All number columns use
 13/500 text.
 
 **Text input / select.** 44px tall, 1px `line-strong` border, 12px horizontal padding,
-15px text, square. Label above in 13px `ink-muted` with 6px gap. Focus: 2px `ink` outline
-inset (`outline-offset: -2px`).
+16px text, square. Label above in 13px `ink-muted` with 6px gap. Focus: 2px `ink` outline
+inset (`outline-offset: -2px`). Text inside fields is 16px, because iPhones zoom in on anything
+smaller.
 
 **Segmented control** (split method). 40px tall, 1px `ink` outer border, equal-width
 cells divided by 1px `ink` lines. Active cell: `ink` background, white text. Inactive:
@@ -118,6 +119,12 @@ e.g. `NET ₹0.00` with label left and value right.
 **Split status line.** Under the member rows, after a dashed rule: status in mono 14/500
 (`negative` for "₹150.00 left to assign" / "₹50.00 over", `positive` for "Adds up ✓"), then
 the assigned total in mono 12px `ink-muted` on the next line.
+
+**Loading line.** A 2px `ink` line that grows across the top of the screen while the next page
+loads. It waits 150ms, so quick pages show nothing. Still, not growing, with reduced motion.
+
+**Demo notice.** One 13px `ink-muted` line under the top bar, with a bottom `line` border. Shown on
+the home page and every group tab, to demo visitors only.
 
 **Icons.** Simple inline stroke SVGs, 16px, 1.6px stroke, `currentColor`. Only where they
 add meaning (back, close, add). No icon libraries with filled styles, no icons in circles.
