@@ -647,11 +647,10 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
   - Every screen was viewed in dark mode, at phone and desktop size. So were an error message, the delete
     question and a hovered row.
   - Text people need to read has a contrast of at least 4.5 to 1 in dark mode.
-  - The owner confirmed that the first version's dark colours work on localhost.
+  - The owner confirmed that it works on the live site and on their phone.
   - `lint`, `typecheck`, formatting, `build`, 236 unit tests, 149 database tests, the browser test and the
     browser checks from checkpoints 4 to 7 pass.
 - **Known gaps (deferred):**
-  - The button has not been checked on the live site or on a real phone.
   - Safari can forget the choice after 7 days of not using the site.
   - The README's pictures show light mode only.
 - **Interview questions:**
