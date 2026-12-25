@@ -431,3 +431,10 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
   prove about safety is already covered by the database tests that do run there.
 - **Trade-off:** the numbers describe the day they were measured. They must be run again after a change to
   the balance query.
+
+### No demo video
+- **What:** the README has a GIF and a link to the live demo, but no video.
+- **Options considered:** the 60-second video in the plan.
+- **Why:** anyone can try the real app in one tap, and the GIF shows the main steps. A rough video would
+  make the project look worse, not better.
+- **Trade-off:** nobody hears the reasoning explained. The demo guide keeps it for interviews.

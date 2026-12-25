@@ -54,6 +54,17 @@ raw output.
 Next.js (App Router) and TypeScript, Postgres with Drizzle, Auth.js with Google sign-in, Zod and
 Tailwind CSS. It runs on Vercel and Neon.
 
+```mermaid
+flowchart LR
+    browser["Browser"] --> app["Next.js on Vercel<br/>pages and server actions"]
+    app --> access["Access checks<br/>and rate limit"]
+    access --> rules["Money rules<br/>plain functions"]
+    access --> db[("Postgres<br/>on Neon")]
+```
+
+Every group page and every change to a group passes the access checks first. The money rules never touch
+the database, so they can be tested on their own.
+
 ```
 src/domain/       money, splits, balances and settle-up: plain functions, no database
 src/expenses/     each feature: database code, server actions and forms
@@ -63,7 +74,7 @@ src/auth/         who you are, which groups you are in, and the rate limit
 src/app/          the pages
 ```
 
-[Architecture](docs/architecture.md) has a diagram and follows one "add expense" from tap to database.
+[Architecture](docs/architecture.md) has the detailed diagrams and follows one "add expense" from tap to database.
 
 ## Key decisions
 
