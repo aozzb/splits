@@ -491,12 +491,23 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
     the loading line on a slow connection, and the error page with the database cut off and brought
     back. The CP4, CP5 and CP6 browser checks passed again.
   - The main screens were looked at in 390px and 1280px screenshots, with no sideways scrolling.
+  - Live: the owner checked the deployed app and confirmed that it works.
 - **Known gaps (deferred):**
   - The iPhone zoom fix follows Apple's known 16px rule, but was not tested on a real iPhone.
   - One person can use up the 30 demos in an hour.
   - An edit conflict still discards what the second person typed.
 - **Interview questions:**
-  1. Why does each demo visitor get their own copy of the trip instead of sharing one?
-  2. Our rule is to never really delete expenses. Why do we break it for demos, and how do we make sure
-     a real person's data is never deleted?
-  3. Someone writes a script that starts demos over and over. What happens?
+  1. **Why does each demo visitor get their own copy of the trip instead of sharing one?** In a shared
+     trip, strangers would see each other's changes, and a reset could wipe someone's work while they
+     look around. With their own copy, everyone starts with a clean trip. The cost is more rows, and
+     old copies have to be removed.
+  2. **Our rule is to never really delete expenses. Why do we break it for demos, and how do we make
+     sure a real person's data is never deleted?** Real expenses are kept because people may need the
+     history. Nobody needs a stranger's old test data, and it would fill the database. The clean-up only
+     takes groups made by an expired demo user in which every member is a demo user. Demo visitors also
+     can't invite people or join groups, so the two never mix. Tests check that real data stays exactly
+     the same.
+  3. **Someone writes a script that starts demos over and over. What happens?** After 30 in an hour, no
+     more are made, and visitors are told the demo is busy. A lock makes requests take turns, so many at
+     once can't get past the limit. The downside is that real visitors can't start a demo either until
+     the hour passes. The rest of the app keeps working.
