@@ -616,3 +616,51 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
   3. **19,000 random cases passed. Does that prove the money code has no bugs?** No. It is strong evidence,
      not proof. The tests only check the 19 rules we wrote, with the values that were tried. A rule we
      didn't think of could still be broken.
+
+## AFTER CP9: Dark mode
+
+- **Built:** a button in the header switches between light and dark, with a smooth fade. Splits starts in
+  light mode and remembers your choice. The button is on every page except the ones with a close button,
+  such as "Add expense".
+- **How it works:** what happens when you press the button:
+  1. It saves `theme=dark` in a cookie.
+  2. It sets `data-theme="dark"` on the page. The browser fades from the old look to the new one, and the
+     moon turns into a sun.
+  3. Components never contain a colour. They use names, such as `ink` for text. `globals.css` has a second
+     value for each name, so all of them change at once.
+  4. `color-scheme` tells the browser to draw its own parts to match, such as the date picker.
+  5. On the next visit, the root layout reads the cookie, so the page arrives dark, with no white flash.
+- **Read the code in this order:**
+  1. `src/app/globals.css`: both sets of colours, and the animation.
+  2. `src/components/theme-button.tsx`: what a press does.
+  3. `src/app/layout.tsx`: how the server reads the choice.
+- **Files:** created `src/components/theme-button.tsx` and `src/lib/theme.ts`. Changed
+  `src/app/globals.css`, `src/app/layout.tsx`, `top-bar.tsx`, `back-bar.tsx`, `icons.tsx`,
+  `docs/design.md` and `README.md`.
+- **Problems encountered:** the first version followed the device's setting. After trying it, the owner
+  asked for a button instead, so that was replaced.
+- **Verified:**
+  - In a real browser, the choice stays after a reload, on other pages and after saving an expense. The
+    button works from the keyboard and when pressed quickly.
+  - The server already sends the dark page, so there is no white flash.
+  - With reduced motion, or in a browser without the fade, it changes at once.
+  - Every screen was viewed in dark mode, at phone and desktop size. So were an error message, the delete
+    question and a hovered row.
+  - Text people need to read has a contrast of at least 4.5 to 1 in dark mode.
+  - The owner confirmed that the first version's dark colours work on localhost.
+  - `lint`, `typecheck`, formatting, `build`, 236 unit tests, 149 database tests, the browser test and the
+    browser checks from checkpoints 4 to 7 pass.
+- **Known gaps (deferred):**
+  - The button has not been checked on the live site or on a real phone.
+  - Safari can forget the choice after 7 days of not using the site.
+  - The README's pictures show light mode only.
+- **Interview questions:**
+  1. **Dark mode didn't change any colours inside the components. What made that possible?** Components use
+     names, such as `ink`, and never a real colour. Each name's value is in one file, so a second set of
+     values changes every screen at once.
+  2. **Why does the app have its own switch instead of following the device? What do we give up?** People can
+     choose for Splits without changing their whole device. We give up the automatic part: someone with a
+     dark device sees light mode first, and we have to remember their choice.
+  3. **Why couldn't we keep the same green and red in dark mode?** They were chosen for a white page. On a
+     nearly black one they are too dark to read easily. The lighter versions have enough contrast and still
+     mean the same thing.

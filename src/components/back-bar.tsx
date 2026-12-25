@@ -1,5 +1,6 @@
 import { BackIcon } from "./icons";
 import { Link } from "./link";
+import { ThemeButton } from "./theme-button";
 
 type LinkTo = { href: string; label: string };
 
@@ -13,11 +14,14 @@ export function BackBar({ back, action }: { back: LinkTo; action?: LinkTo }) {
         <BackIcon />
         {back.label}
       </Link>
-      {action && (
-        <Link href={action.href} className={link}>
-          {action.label}
-        </Link>
-      )}
+      <div className="flex items-center gap-2">
+        <ThemeButton />
+        {action && (
+          <Link href={action.href} className={link}>
+            {action.label}
+          </Link>
+        )}
+      </div>
     </header>
   );
 }
