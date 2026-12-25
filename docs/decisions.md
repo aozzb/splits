@@ -318,3 +318,47 @@ Grouped by checkpoint. Format is defined in `CLAUDE.md`.
 - **Why:** `now()` is when a transaction started. One that waited for the group lock would look older
   than the change it waited for.
 - **Trade-off:** none that matters here.
+
+## CP7 Demo mode and UX
+
+### A private sample trip for each demo visitor
+- **What:** "Try demo" makes a new user, three made-up friends and a copy of the sample trip. It lasts
+  24 hours.
+- **Options considered:** one shared group, reset on a schedule.
+- **Why:** in a shared group, strangers would see each other's changes, and a reset could wipe
+  someone's work while they look around.
+- **Trade-off:** more rows in the database, and old copies have to be removed.
+
+### Really delete expired demos
+- **What:** the one exception to "soft delete only". It takes only groups made by an expired demo user
+  in which every member is a demo user. Each new demo removes up to 5 old ones.
+- **Options considered:** keep them forever; a scheduled job.
+- **Why:** nobody needs a stranger's old test data, and it would fill the free database. A scheduled job
+  needs a public address and a secret to protect it.
+- **Trade-off:** if nobody starts a demo, the last few expired ones stay until someone does.
+
+### Limit demos for the whole site, not per person
+- **What:** 30 new demos an hour in total.
+- **Options considered:** a limit for each IP address; a captcha.
+- **Why:** it caps how much data demos can create, without storing anything about visitors.
+- **Trade-off:** one person can use up the hour, and others are then told the demo is busy.
+
+### Keep demo and real groups apart
+- **What:** demo visitors can't create invites or join groups. The database code refuses, not just the
+  page.
+- **Options considered:** allow both.
+- **Why:** if a real person joined a demo group, deleting it would delete their data too.
+- **Trade-off:** visitors can't try inviting. The page explains what it does instead.
+
+### No separate seed script
+- **What:** `npm run db:seed` from the plan was dropped.
+- **Options considered:** a script that fills the local database.
+- **Why:** "Try demo" makes the same data, locally too. Two ways to do one job can drift apart.
+- **Trade-off:** no sample data without pressing the button.
+
+### A loading line instead of loading pages
+- **What:** a thin line at the top while the next page loads.
+- **Options considered:** Next.js `loading.tsx` files.
+- **Why:** with those, Next starts replying before the page has checked access. "Not a member" pages
+  would answer 200 instead of 404.
+- **Trade-off:** the old page stays visible until the new one is ready.

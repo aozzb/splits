@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
 import { groupMembers, groups, invites, users } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { logActivity } from "./activity";
@@ -137,11 +137,18 @@ export function setGroupArchived(
   });
 }
 
-/** Ends any current link and creates a new one. Does nothing if the group is archived. */
+/** Demo groups are deleted after a day, so nobody else may ever get into one. */
+const isDemoUser = async (db: Db, userId: string) =>
+  (await db.$count(users, and(eq(users.id, userId), isNotNull(users.demoExpiresAt)))) > 0;
+
+/**
+ * Ends any current link and creates a new one. Does nothing if the group is archived, or if
+ * it belongs to a demo.
+ */
 export function replaceInvite(db: Db, { groupId, actorId }: { groupId: string; actorId: string }) {
   return db.transaction(async (tx) => {
     const group = await lockGroup(tx, groupId);
-    if (group.archivedAt) return;
+    if (group.archivedAt || (await isDemoUser(tx, actorId))) return;
     await tx
       .update(invites)
       .set({ expiresAt: now })
@@ -167,14 +174,17 @@ export function replaceInvite(db: Db, { groupId, actorId }: { groupId: string; a
   });
 }
 
-/** Returns the group's id, or null if the invite can't be used. Joining twice is harmless. */
+/**
+ * Returns the group's id, or null if the invite can't be used. Joining twice is harmless.
+ * Demo visitors can't join: deleting them later would mean changing a real group.
+ */
 export function joinWithInvite(db: Db, { token, userId }: { token: string; userId: string }) {
   return db.transaction(async (tx) => {
     const [invite] = await tx
       .select({ groupId: invites.groupId })
       .from(invites)
       .where(eq(invites.token, token));
-    if (!invite) return null;
+    if (!invite || (await isDemoUser(tx, userId))) return null;
 
     // Check the invite only once we hold the lock, in case it was being replaced meanwhile.
     const { groupId } = invite;

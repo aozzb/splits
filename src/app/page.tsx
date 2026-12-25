@@ -1,10 +1,11 @@
-import Link from "next/link";
 import { requireUser } from "@/auth/session";
 import { BalanceAmount } from "@/components/balance-amount";
 import { ButtonLink } from "@/components/button";
 import { PlusIcon } from "@/components/icons";
 import { TopBar } from "@/components/top-bar";
+import { Link } from "@/components/link";
 import { db } from "@/db/client";
+import { DemoNotice } from "@/demo/demo-notice";
 import { formatPaise } from "@/domain/money";
 import { listGroups } from "@/groups/data";
 import { memberCountLabel } from "@/groups/labels";
@@ -99,6 +100,7 @@ export default async function HomePage() {
   return (
     <>
       <TopBar user={user} />
+      {user.isDemo && <DemoNotice />}
       <main className="flex flex-1 flex-col">
         {groups.length > 0 && <Summary balances={groups.map((group) => group.balancePaise)} />}
         <div className="flex items-baseline justify-between border-b border-line px-5 pt-6 pb-3">
@@ -127,9 +129,11 @@ export default async function HomePage() {
             <PlusIcon />
             New group
           </ButtonLink>
-          <ButtonLink variant="secondary" href="/join">
-            Join with an invite link
-          </ButtonLink>
+          {!user.isDemo && (
+            <ButtonLink variant="secondary" href="/join">
+              Join with an invite link
+            </ButtonLink>
+          )}
         </div>
       </main>
     </>

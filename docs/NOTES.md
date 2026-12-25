@@ -448,3 +448,55 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
      correct straight after?** Deleting only fills in `deleted_at`, so the expense and its splits are
      still there. Undo clears it. Balances are never stored: they are worked out from the expenses that
      aren't deleted, so the restored one counts again on the next page load.
+
+## CHECKPOINT 7: Demo mode and UX
+
+- **Built:** a "Try demo" button that needs no account. Each visitor gets a private sample trip to Goa
+  with three made-up friends, 25 expenses and two payments. It is deleted after 24 hours. Every screen
+  was checked at phone and desktop width, and there is now a loading line, an error page and a browser
+  tab icon.
+- **How it works:** what happens when a stranger taps "Try demo":
+  1. `tryDemo` on the sign-in page asks Auth.js to sign in with our "demo" provider. It takes no input.
+  2. The provider calls `createDemo`. It takes a lock, so visitors go one at a time, removes up to 5
+     expired demos, and stops if 30 were started in the last hour.
+  3. It makes four users with an end time, `demo_expires_at`, 24 hours from now.
+  4. `sampleTrip` works out the trip, with dates counted back from today and the same `splitExpense`
+     as real expenses. Everything is saved in one transaction.
+  5. Auth.js sets the normal session cookie, and `/demo` sends the visitor to the trip's Balances tab.
+  6. From then on they are a normal user, with the same access checks and rate limit. After 24 hours
+     `getCurrentUser` treats them as signed out.
+- **Read the code in this order:**
+  1. `src/demo/trip.ts`: the sample trip, one line per expense.
+  2. `src/demo/data.ts`: `createDemo`, then `removeExpiredDemos`.
+  3. `src/auth.ts`: the "demo" provider.
+  4. `src/auth/session.ts`: how a demo ends.
+  5. `src/components/link.tsx`: the loading line, and why there is no `loading.tsx`.
+- **Files:** created `src/demo/`, the `/demo` page, `src/app/error.tsx`, `src/app/icon.svg`,
+  `src/components/link.tsx`, the migration `drizzle/0002_demo_users.sql` and two test files. Changed the
+  schema, sign-in and session code, the group data file, the home, sign-in, account, invite, join and
+  group pages, the form fields, `docs/design.md`, `docs/authorization.md` and `CLAUDE.md`.
+- **Problems encountered:**
+  - A very fast double tap on "Try demo" made two demos. The second replaced the first one's sign-in,
+    so the visitor landed on "Not found". Someone already signed in now goes to the demo they have.
+  - With real-looking data, the Activity tab said "Kabir Rao recorded that Kabir Rao paid Priya Shah".
+    It now says "Kabir Rao recorded a payment to Priya Shah".
+- **Verified:**
+  - `lint`, `typecheck`, `build`, 236 unit tests and 149 database tests pass.
+  - 40 demos started at once: exactly 30 were made.
+  - Removing an expired demo left the whole database exactly as it was before that demo. Running demos
+    and a group with a real member in it were not touched.
+  - A demo visitor and a real user could not open each other's groups. Invites were refused.
+  - Seven deliberately broken versions of the code were all caught.
+  - In a real browser: the demo from first tap to recording a payment, the busy and expired messages,
+    the loading line on a slow connection, and the error page with the database cut off and brought
+    back. The CP4, CP5 and CP6 browser checks passed again.
+  - The main screens were looked at in 390px and 1280px screenshots, with no sideways scrolling.
+- **Known gaps (deferred):**
+  - The iPhone zoom fix follows Apple's known 16px rule, but was not tested on a real iPhone.
+  - One person can use up the 30 demos in an hour.
+  - An edit conflict still discards what the second person typed.
+- **Interview questions:**
+  1. Why does each demo visitor get their own copy of the trip instead of sharing one?
+  2. Our rule is to never really delete expenses. Why do we break it for demos, and how do we make sure
+     a real person's data is never deleted?
+  3. Someone writes a script that starts demos over and over. What happens?

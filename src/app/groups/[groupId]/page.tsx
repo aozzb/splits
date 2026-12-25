@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireMember } from "@/auth/member";
 import { ButtonLink } from "@/components/button";
 import { PlusIcon } from "@/components/icons";
+import { Link } from "@/components/link";
 import { db } from "@/db/client";
 import { formatPaise } from "@/domain/money";
 import { countExpenses, listExpenses } from "@/expenses/data";
@@ -29,13 +29,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
 
   return (
     <>
-      <GroupHeader
-        group={group}
-        members={members}
-        expenseCount={total}
-        youId={user.id}
-        tab="expenses"
-      />
+      <GroupHeader group={group} members={members} expenseCount={total} you={user} tab="expenses" />
       <main className="flex flex-1 flex-col">
         {notice === "deleted" && (
           <p role="status" className="border-b border-line px-5 py-4">

@@ -37,7 +37,7 @@ export default async function ActivityPage({
         group={group}
         members={members}
         expenseCount={expenseCount}
-        youId={user.id}
+        you={user}
         tab="activity"
       />
       <main className="px-5 pb-7">

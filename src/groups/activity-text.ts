@@ -95,7 +95,11 @@ export function describeActivity(
       const words =
         action === "payment.deleted"
           ? `deleted the payment from ${middle(fromUser)} to ${middle(toUser)}`
-          : `recorded that ${middle(fromUser)} paid ${middle(toUser)}`;
+          : actorId === fromUser
+            ? `recorded a payment to ${middle(toUser)}`
+            : actorId === toUser
+              ? `recorded a payment from ${middle(fromUser)}`
+              : `recorded that ${middle(fromUser)} paid ${middle(toUser)}`;
       return say(words, { detail: formatPaise(amountPaise) });
     }
     default:

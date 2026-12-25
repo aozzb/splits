@@ -18,6 +18,7 @@ export const metadata: Metadata = { title: "Join a group · Splits", robots: { i
 export default async function InvitePage({ params }: PageProps<"/invite/[token]">) {
   const { token } = await params;
   const user = await requireUser(`/invite/${token}`);
+  if (user.isDemo) return <NotInDemo user={user} />;
   const valid = inviteTokenSchema.safeParse(token).success;
   const group = valid ? await findInvitedGroup(db, token) : undefined;
   if (group && (await findGroupAsMember(db, group.id, user.id))) redirect(`/groups/${group.id}`);
@@ -47,6 +48,28 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
             </ButtonLink>
           </div>
         )}
+      </main>
+    </>
+  );
+}
+
+function NotInDemo({ user }: { user: { name: string | null; email: string } }) {
+  return (
+    <>
+      <TopBar user={user} />
+      <main>
+        <div className="border-b border-line px-5 py-7">
+          <h1 className="font-serif text-title">You are in the demo</h1>
+          <p className="mt-2 text-ink-muted">
+            To join this group, sign out of the demo. Then open the link again and sign in with
+            Google.
+          </p>
+        </div>
+        <div className="px-5 pt-4 pb-7">
+          <ButtonLink variant="secondary" href="/account">
+            Go to your account
+          </ButtonLink>
+        </div>
       </main>
     </>
   );

@@ -72,7 +72,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
                 id="paid-by"
                 value={values.paidBy}
                 onChange={(event) => change({ paidBy: event.target.value })}
-                className="h-11 w-full appearance-none truncate border border-line-strong bg-bg pr-8 pl-3 text-body"
+                className="h-11 w-full appearance-none truncate border border-line-strong bg-bg pr-8 pl-3 text-row"
               >
                 {members.map((member) => (
                   <option key={member.id} value={member.id}>

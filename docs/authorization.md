@@ -21,6 +21,7 @@ There are no roles: every member of a group can do everything in it.
 | `createGroupAction` | `requireUser`: there is no group yet | Yes |
 | `joinGroupAction` | `requireUser` and a working invite link | Yes |
 | `openInviteLinkAction` | `requireUser` | No, it changes nothing |
+| Try demo | None needed: it only makes a new demo user | 30 an hour, for the whole site |
 | Sign in, sign out | None needed: they touch no group | No |
 
 - **`requireUser`** sends signed-out people to the sign-in page.
@@ -30,6 +31,13 @@ There are no roles: every member of a group can do everything in it.
   group's id with someone else's expense id finds nothing.
 - **Group pages** all call `requireMember` too, and the same test file checks them.
 - **Route handlers:** the only one is Auth.js's own, for signing in.
+
+## Demo visitors
+
+- A demo visitor is a normal user with an end time (`demo_expires_at`). The same checks apply, so
+  one visitor can't open another's trip or a real group.
+- They can't create invite links or join groups, so no group ever mixes demo and real people.
+- After 24 hours `getCurrentUser` treats them as signed out, even before their data is deleted.
 
 ## Adding an action
 

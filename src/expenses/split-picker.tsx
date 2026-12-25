@@ -121,7 +121,7 @@ const UNITS = { equal: "", exact: "Amount", percent: "Percentage", shares: "Shar
 function PartInput({ type, name, value, invalid, onChange }: PartInputProps) {
   const isExact = type === "exact";
   return (
-    <span className={`relative shrink-0 font-mono ${isExact ? "w-32" : "w-20"}`}>
+    <span className={`relative shrink-0 font-mono ${isExact ? "w-36" : "w-20"}`}>
       {isExact && (
         <span aria-hidden className="absolute inset-y-0 left-2 flex items-center text-ink-muted">
           ₹
@@ -136,7 +136,7 @@ function PartInput({ type, name, value, invalid, onChange }: PartInputProps) {
         placeholder={isExact ? "0.00" : "0"}
         inputMode={type === "shares" ? "numeric" : "decimal"}
         autoComplete="off"
-        className={`h-11 w-full border bg-bg text-right tabular-nums placeholder:text-ink-faint ${
+        className={`h-11 w-full border bg-bg text-right text-row tabular-nums placeholder:text-ink-faint ${
           isExact ? "pr-2 pl-6" : type === "percent" ? "pr-6 pl-2" : "px-2"
         } ${invalid ? "border-negative" : "border-line-strong"}`}
       />

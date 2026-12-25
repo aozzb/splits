@@ -112,6 +112,5 @@ Resume bullets use **measured numbers only**.
 - `docker compose up -d`: local Postgres (dev DB + test DB)
 - `npm run dev`: app on http://localhost:3000
 - `npm run db:generate` / `npm run db:migrate`: drizzle-kit
-- `npm run db:seed`: seed demo data (from CP7)
 - `npm run test:db`: database tests (wipes `splits_test`; needs Docker)
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`
