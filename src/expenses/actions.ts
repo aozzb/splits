@@ -2,9 +2,10 @@
 
 import { notFound } from "next/navigation";
 import { requireMember } from "@/auth/member";
+import { limitChanges } from "@/auth/rate-limit";
 import { db } from "@/db/client";
 import { refreshAndGo } from "@/lib/navigation";
-import { createExpense, deleteExpense, updateExpense } from "./data";
+import { createExpense, deleteExpense, restoreExpense, updateExpense } from "./data";
 import {
   expenseIdSchema,
   expenseInputSchema,
@@ -39,6 +40,8 @@ export async function createExpenseAction(
   input: unknown,
 ): Promise<ActionError> {
   const { user, group } = await requireMember(groupId);
+  const tooFast = await limitChanges(db, user.id);
+  if (tooFast) return tooFast;
   const key = idempotencyKeySchema.safeParse(idempotencyKey);
   const parsed = expenseInputSchema.safeParse(input);
   if (!key.success) return { error: BAD_REQUEST };
@@ -63,6 +66,8 @@ export async function updateExpenseAction(
   input: unknown,
 ): Promise<ActionError> {
   const { user, group } = await requireMember(groupId);
+  const tooFast = await limitChanges(db, user.id);
+  if (tooFast) return tooFast;
   const id = expenseIdSchema.safeParse(expenseId);
   const seen = versionSchema.safeParse(version);
   const parsed = expenseInputSchema.safeParse(input);
@@ -86,6 +91,8 @@ export async function deleteExpenseAction(
   version: unknown,
 ): Promise<ActionError> {
   const { user, group } = await requireMember(groupId);
+  const tooFast = await limitChanges(db, user.id);
+  if (tooFast) return tooFast;
   const id = expenseIdSchema.safeParse(expenseId);
   const seen = versionSchema.safeParse(version);
   if (!id.success) notFound();
@@ -98,6 +105,41 @@ export async function deleteExpenseAction(
     version: seen.data,
   });
   return finishChange(result.status, group.id, id.data);
+}
+
+export async function restoreExpenseAction(
+  groupId: unknown,
+  expenseId: unknown,
+  version: unknown,
+): Promise<ActionError> {
+  const { user, group } = await requireMember(groupId);
+  const tooFast = await limitChanges(db, user.id);
+  if (tooFast) return tooFast;
+  const id = expenseIdSchema.safeParse(expenseId);
+  const seen = versionSchema.safeParse(version);
+  if (!id.success) notFound();
+  if (!seen.success) return { error: BAD_REQUEST };
+
+  const { status } = await restoreExpense(db, {
+    groupId: group.id,
+    actorId: user.id,
+    expenseId: id.data,
+    version: seen.data,
+  });
+  switch (status) {
+    case "restored":
+    case "already_back":
+      return refreshAndGo(`/groups/${group.id}/activity`);
+    case "conflict":
+      return {
+        error:
+          "This expense was restored and deleted again after you opened this page. Reload to see the latest.",
+      };
+    case "not_found":
+      return notFound();
+    case "archived":
+      return { error: MESSAGES.archived };
+  }
 }
 
 function finishChange(

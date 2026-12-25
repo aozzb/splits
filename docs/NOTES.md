@@ -381,3 +381,60 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
      refused.
      - *Three protections, three problems:* the idempotency key stops one request being saved twice. The
        version stops two edits overwriting each other. The debt check stops paying more than is owed.
+
+## CHECKPOINT 6: Audit trail and hardening
+
+- **Built:** an Activity tab shows who did what in a group, with old and new values for edits. A
+  deleted expense can be restored with "Undo". Each person can send 30 changes a minute. Permanent
+  tests prove that outsiders are refused by every action and every group page.
+- **How it works:** what happens when you delete an expense and press "Undo":
+  1. Deleting only sets `deleted_at`. The expense and its splits stay in the database, and a log row
+     is saved in the same transaction.
+  2. The Activity page loads the log, newest first. `describeActivity` turns each row into words.
+  3. `listActivity` marks the latest deletion of an expense that is still deleted. That row gets the
+     "Undo" button, which carries the expense's version number.
+  4. Pressing it calls `restoreExpenseAction`: `requireMember` checks access, `limitChanges` counts
+     the change, and Zod checks the input.
+  5. `restoreExpense` locks the group. If the expense is already back, it does nothing. If the version
+     is old, it refuses. Otherwise it clears `deleted_at` and logs "restored".
+  6. Balances are worked out from expenses every time, so they are right again with no extra work.
+- **Read the code in this order:**
+  1. `docs/authorization.md`: every action and its check.
+  2. `src/auth/access.db.test.ts`: the lists of actions, then the tests below them.
+  3. `src/auth/rate-limit.ts`: the whole limiter is one SQL statement.
+  4. `src/groups/activity.ts`: writing and reading the log.
+  5. `src/groups/activity-text.ts`: turning a log row into words.
+  6. `restoreExpense` at the end of `src/expenses/data.ts`.
+- **Files:** created the activity page, `src/auth/rate-limit.ts`, `src/groups/activity-text.ts`,
+  `src/expenses/undo-delete.tsx`, `src/components/action-form.tsx`, `docs/authorization.md`, the
+  migration `drizzle/0001_write_limits.sql` and four test files. Changed the schema, the three action
+  files, the group and expense data files, the group header, the edit, invite and join pages, the
+  date helpers and `docs/design.md`.
+- **Problems encountered:**
+  - New invite links were never logged. They are now, without the link itself, because anyone holding
+    it can join.
+  - The log could show two changes made at the same moment in the wrong order. It used the time a
+    transaction started, not when the change was made.
+  - The first test for that order passed even with the bug put back. It was rewritten and now fails
+    without the fix.
+- **Verified:**
+  - `lint`, `typecheck`, `build`, 230 unit tests and 138 database tests pass.
+  - All 10 group actions refuse an outsider and a signed-out person, and change nothing. The same
+    requests work for a member. All 10 group pages refuse them too.
+  - 50 changes at once: exactly 30 were allowed, and another person was not affected.
+  - 10 people pressing Undo at once restored the expense once. Splits and balances were exactly what
+    they were before the deletion.
+  - 12 deliberately broken versions of the code were all caught, after the test fix above.
+  - In a real browser: before and after values, a double tap on Undo, an out-of-date Undo, the limit
+    message, an archived group and older activity. The CP4 and CP5 browser checks passed again.
+  - Screens checked at 390px and 1280px wide. There is no reference image for this one.
+- **Known gaps (deferred):**
+  - Deleted payments can't be restored. They can be recorded again.
+  - Invite links created before CP6 are not in the log.
+  - The limit counts changes only, not page views or sign-in attempts.
+- **Interview questions:**
+  1. Someone finds the address of our "delete expense" action and calls it directly, without using
+     our pages. What stops them, and how do we know that every action is protected?
+  2. Why is the rate limit counted in the database instead of in the app's memory?
+  3. We never really delete an expense. How does that make "Undo" simple, and why are the balances
+     correct straight after?

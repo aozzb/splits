@@ -107,6 +107,11 @@ white ring), 30–32px in rows. Current user: `ink` background, white text. Othe
 **Balance row.** Avatar + name (15/500) + caption ("gets back" / "owes") on the left; signed
 amount in mono, coloured by direction, on the right.
 
+**Activity row.** Sentence in 15/400 ("Asha edited Dinner"), then detail and time in 13px
+`ink-muted`, all left-aligned. An edit lists each change as label left, old value (`ink-muted`) →
+new value (`ink`) right, in 13px. Amounts here are part of the text: no mono, green or red. "Undo"
+is an outline action below a deletion. No avatars or icons.
+
 **Receipt total.** A dashed `line-dashed` top border, then mono 12px `ink-muted` text,
 e.g. `NET ₹0.00` with label left and value right.
 

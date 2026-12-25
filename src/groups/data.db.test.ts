@@ -113,7 +113,7 @@ describe("invites", () => {
     );
     expect(new Set(results)).toEqual(new Set([groupId]));
     expect(await listMembers(db, groupId)).toHaveLength(2);
-    expect(await actions()).toEqual(["group.created", "member.joined"]);
+    expect(await actions()).toEqual(["group.created", "invite.created", "member.joined"]);
   });
 
   it("lasts about 7 days", async () => {

@@ -15,3 +15,14 @@ export function formatDay(day: string, today: string = todayInIndia()): string {
     timeZone: "UTC",
   }).format(new Date(`${day}T00:00:00Z`));
 }
+
+const indiaTime = new Intl.DateTimeFormat("en-GB", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "Asia/Kolkata",
+});
+
+/** "24 Dec, 8:45 pm" in India. */
+export const formatMoment = (date: Date, today: string = todayInIndia()): string =>
+  `${formatDay(todayInIndia(date), today)}, ${indiaTime.format(date)}`;

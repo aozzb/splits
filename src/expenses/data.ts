@@ -142,7 +142,7 @@ type ExpenseChange = {
   groupId: string;
   actorId: string;
   expenseId: string;
-  action: "expense.created" | "expense.edited" | "expense.deleted";
+  action: "expense.created" | "expense.edited" | "expense.deleted" | "expense.restored";
   before?: Snapshot;
   after?: Snapshot;
 };
@@ -280,4 +280,37 @@ export function deleteExpense(db: Db, params: ChangeParams) {
     });
     return { status: "saved" };
   });
+}
+
+/**
+ * Brings a deleted expense back with the splits it had, which deleting left in place. Restoring
+ * one that is already back is fine: the result is what the person wanted.
+ */
+export function restoreExpense(db: Db, params: ChangeParams) {
+  const { groupId, expenseId, version, actorId } = params;
+  return db.transaction(
+    async (
+      tx,
+    ): Promise<{ status: "restored" | "already_back" | "conflict" | "not_found" | "archived" }> => {
+      const group = await lockGroup(tx, groupId);
+      const expense = await loadExpense(tx, groupId, expenseId);
+      if (!expense) return { status: "not_found" };
+      if (!expense.deletedAt) return { status: "already_back" };
+      if (group.archivedAt) return { status: "archived" };
+      const rows = await tx
+        .update(expenses)
+        .set({ deletedAt: null, version: sql`${expenses.version} + 1`, updatedAt: now })
+        .where(and(eq(expenses.id, expenseId), eq(expenses.version, version)))
+        .returning({ id: expenses.id });
+      if (rows.length === 0) return { status: "conflict" };
+      await logChange(tx, {
+        groupId,
+        actorId,
+        expenseId,
+        action: "expense.restored",
+        after: snapshot(expense),
+      });
+      return { status: "restored" };
+    },
+  );
 }

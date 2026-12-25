@@ -10,7 +10,7 @@ type GroupHeaderProps = {
   members: Member[];
   expenseCount: number;
   youId: string;
-  tab: "expenses" | "balances";
+  tab: "expenses" | "balances" | "activity";
 };
 
 /** The top of every tab of a group. */
@@ -36,6 +36,7 @@ export function GroupHeader({ group, members, expenseCount, youId, tab }: GroupH
         tabs={[
           { href: home, label: "Expenses", active: tab === "expenses" },
           { href: `${home}/balances`, label: "Balances", active: tab === "balances" },
+          { href: `${home}/activity`, label: "Activity", active: tab === "activity" },
         ]}
       />
       {group.archivedAt && (
