@@ -511,3 +511,43 @@ One entry per checkpoint, appended at the end of each checkpoint. Format is defi
      more are made, and visitors are told the demo is busy. A lock makes requests take turns, so many at
      once can't get past the limit. The downside is that real visitors can't start a demo either until
      the hour passes. The rest of the app keeps working.
+
+## CHECKPOINT 8: Quality gate
+
+- **Built:** GitHub now runs every check on each push to main and each pull request. There is one
+  permanent browser test of the main flow, with two people. Vercel's preview sites get their own
+  database, so they can't touch live data.
+- **How it works:** what happens when you open a pull request:
+  1. GitHub reads `.github/workflows/ci.yml` and starts three clean Linux machines.
+  2. "Code" checks formatting, lint and types, runs the unit and random tests, and checks that no
+     migration was forgotten.
+  3. "Database" starts an empty Postgres 17 beside it and runs the database tests.
+  4. "Browser" builds the app the way Vercel does, starts it, and runs the browser test.
+  5. In that test, Asha creates a group and an invite link, and Ravi joins. Asha adds an expense, both
+     see the balances, Ravi records the payment, and both are settled up.
+  6. Each job turns green or red on the pull request. Vercel adds a link to a preview site.
+- **Read the code in this order:**
+  1. `e2e/main-flow.spec.ts`: the browser test. It reads like instructions for a person.
+  2. `e2e/sign-in.ts`: how the test signs in without Google.
+  3. `playwright.config.ts`: how the app is started for the test.
+  4. `.github/workflows/ci.yml`: the three jobs.
+- **Files:** created `.github/workflows/ci.yml`, `playwright.config.ts` and `e2e/`. Changed
+  `package.json`, `src/test/db.ts`, `.gitignore` and `.prettierignore`.
+- **Problems encountered:**
+  - None in the app. Previews could have used the live database, so they were given their own.
+- **Verified:**
+  - `lint`, `typecheck`, `build`, 236 unit tests, 149 database tests and the browser test pass.
+  - The workflow's commands were run in a clean Linux container with an empty database and no
+    `.env.local`. All passed. The migration check failed, as it should, after a schema change without a
+    migration.
+  - The browser test passed 8 times out of 8 in a row.
+  - It failed, as it should, with payments left out of the balances and with joining broken.
+- **Known gaps (deferred):**
+  - Google sign-in is not covered by any automatic test.
+  - A red check doesn't stop a deploy.
+  - The browser test uses one browser, Chromium. Safari is not covered.
+- **Interview questions:**
+  1. We already have 236 unit tests and 149 database tests. What can the browser test catch that they
+     can't, and why do we have only one?
+  2. Why must a preview site not use the live database?
+  3. The test signs in without a password or Google. Why isn't that a security hole in the app?
